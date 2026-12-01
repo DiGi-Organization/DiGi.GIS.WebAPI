@@ -3658,6 +3658,541 @@ public System.Collections.Generic.IEnumerable<string> References { get; set; }
 #### Property Value
 [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
 
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetItem'></a>
+
+## BuildingDataByStreetItem Class
+
+One building of a [BuildingDataByStreetResult](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByStreetResult'): its reference, the house numbers of the street that point at it, and its projected building data\.
+
+Compact on purpose: unlike [BuildingDataByAddressItem](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByAddressItem 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByAddressItem') it carries no address point objects (location, postal code, PRG ids), so a whole street fits in one answer.
+
+```csharp
+public class BuildingDataByStreetItem : DiGi.Core.Classes.SerializableObject
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [DiGi\.Core\.Classes\.Object](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.object 'DiGi\.Core\.Classes\.Object') → [DiGi\.Core\.Classes\.SerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.serializableobject 'DiGi\.Core\.Classes\.SerializableObject') → BuildingDataByStreetItem
+### Constructors
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetItem.BuildingDataByStreetItem(DiGi.GIS.WebAPI.Classes.BuildingDataByStreetItem)'></a>
+
+## BuildingDataByStreetItem\(BuildingDataByStreetItem\) Constructor
+
+Initializes a new instance of the [BuildingDataByStreetItem](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByStreetItem 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByStreetItem') class by copying an existing instance\.
+
+```csharp
+public BuildingDataByStreetItem(DiGi.GIS.WebAPI.Classes.BuildingDataByStreetItem? buildingDataByStreetItem);
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetItem.BuildingDataByStreetItem(DiGi.GIS.WebAPI.Classes.BuildingDataByStreetItem).buildingDataByStreetItem'></a>
+
+`buildingDataByStreetItem` [BuildingDataByStreetItem](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByStreetItem 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByStreetItem')
+
+The source item to copy from\.
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetItem.BuildingDataByStreetItem(string,System.Collections.Generic.IEnumerable_string_,System.Text.Json.Nodes.JsonObject)'></a>
+
+## BuildingDataByStreetItem\(string, IEnumerable\<string\>, JsonObject\) Constructor
+
+Initializes a new instance of the [BuildingDataByStreetItem](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByStreetItem 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByStreetItem') class\.
+
+```csharp
+public BuildingDataByStreetItem(string? reference, System.Collections.Generic.IEnumerable<string>? houseNumbers, System.Text.Json.Nodes.JsonObject? buildingData);
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetItem.BuildingDataByStreetItem(string,System.Collections.Generic.IEnumerable_string_,System.Text.Json.Nodes.JsonObject).reference'></a>
+
+`reference` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The `building_2d` reference of the building\.
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetItem.BuildingDataByStreetItem(string,System.Collections.Generic.IEnumerable_string_,System.Text.Json.Nodes.JsonObject).houseNumbers'></a>
+
+`houseNumbers` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The house numbers of the street matched to the building, in house number order\. They are copied\.
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetItem.BuildingDataByStreetItem(string,System.Collections.Generic.IEnumerable_string_,System.Text.Json.Nodes.JsonObject).buildingData'></a>
+
+`buildingData` [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')
+
+The projected building data, keyed by stored column unique id, or null when there is none\.
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetItem.BuildingDataByStreetItem(System.Text.Json.Nodes.JsonObject)'></a>
+
+## BuildingDataByStreetItem\(JsonObject\) Constructor
+
+Initializes a new instance of the [BuildingDataByStreetItem](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByStreetItem 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByStreetItem') class from a JSON object\.
+
+```csharp
+public BuildingDataByStreetItem(System.Text.Json.Nodes.JsonObject? jsonObject);
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetItem.BuildingDataByStreetItem(System.Text.Json.Nodes.JsonObject).jsonObject'></a>
+
+`jsonObject` [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')
+
+The JSON object containing the item data\.
+### Properties
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetItem.BuildingData'></a>
+
+## BuildingDataByStreetItem\.BuildingData Property
+
+Gets a deep copy of the projected building data, keyed by stored column unique id, or null when there is none\.
+
+```csharp
+public System.Text.Json.Nodes.JsonObject? BuildingData { get; }
+```
+
+#### Property Value
+[System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetItem.HouseNumbers'></a>
+
+## BuildingDataByStreetItem\.HouseNumbers Property
+
+Gets a copy of the house numbers of the street matched to the building, in house number order\.
+
+```csharp
+public System.Collections.Generic.List<string>? HouseNumbers { get; }
+```
+
+#### Property Value
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetItem.Reference'></a>
+
+## BuildingDataByStreetItem\.Reference Property
+
+Gets the `building_2d` reference of the building\.
+
+```csharp
+public string? Reference { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter'></a>
+
+## BuildingDataByStreetParameter Class
+
+Parameter of `POST gis/buildingdata/bystreet`: the street to read, the optional filters its buildings must match, and the optional rows to return\.
+
+The street is named either by [Text](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter.Text 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByStreetParameter\.Text') - a free-text street name resolved through the address search to the street of its best match - or by the TERYT pair [SIMC](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter.SIMC 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByStreetParameter\.SIMC') and [ULIC](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter.ULIC 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByStreetParameter\.ULIC') together with [CountyId](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter.CountyId 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByStreetParameter\.CountyId'). [SIMC](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter.SIMC 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByStreetParameter\.SIMC') wins when both are sent.
+
+```csharp
+public class BuildingDataByStreetParameter : DiGi.WebAPI.Classes.Parameter
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [DiGi\.Core\.Classes\.Object](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.object 'DiGi\.Core\.Classes\.Object') → [DiGi\.Core\.Classes\.SerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.serializableobject 'DiGi\.Core\.Classes\.SerializableObject') → [DiGi\.WebAPI\.Classes\.Parameter](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.classes.parameter 'DiGi\.WebAPI\.Classes\.Parameter') → BuildingDataByStreetParameter
+### Constructors
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter.BuildingDataByStreetParameter()'></a>
+
+## BuildingDataByStreetParameter\(\) Constructor
+
+Initializes a new instance of the [BuildingDataByStreetParameter](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByStreetParameter') class\.
+
+```csharp
+public BuildingDataByStreetParameter();
+```
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter.BuildingDataByStreetParameter(DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter)'></a>
+
+## BuildingDataByStreetParameter\(BuildingDataByStreetParameter\) Constructor
+
+Initializes a new instance of the [BuildingDataByStreetParameter](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByStreetParameter') class by copying another instance\.
+
+The filter group is shared, not cloned: [DiGi\.PostgreSQL\.Table\.Classes\.FilterGroup](https://learn.microsoft.com/en-us/dotnet/api/digi.postgresql.table.classes.filtergroup 'DiGi\.PostgreSQL\.Table\.Classes\.FilterGroup') is not a serializable object. The lists are copied into new lists, the sort conditions shared.
+
+```csharp
+public BuildingDataByStreetParameter(DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter buildingDataByStreetParameter);
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter.BuildingDataByStreetParameter(DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter).buildingDataByStreetParameter'></a>
+
+`buildingDataByStreetParameter` [BuildingDataByStreetParameter](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByStreetParameter')
+
+The instance to copy; null leaves every member at its default\.
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter.BuildingDataByStreetParameter(System.Text.Json.Nodes.JsonObject)'></a>
+
+## BuildingDataByStreetParameter\(JsonObject\) Constructor
+
+Initializes a new instance of the [BuildingDataByStreetParameter](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByStreetParameter') class using a [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')\.
+
+```csharp
+public BuildingDataByStreetParameter(System.Text.Json.Nodes.JsonObject jsonObject);
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter.BuildingDataByStreetParameter(System.Text.Json.Nodes.JsonObject).jsonObject'></a>
+
+`jsonObject` [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')
+
+The JSON object containing data used to initialize the parameter\.
+### Properties
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter.ColumnUniqueIds'></a>
+
+## BuildingDataByStreetParameter\.ColumnUniqueIds Property
+
+Gets or sets the columns projected into each returned row; null projects the default columns of `byaddress`\. `reference` is always included\. Ignored when no rows are asked for\.
+
+```csharp
+public System.Collections.Generic.List<string>? ColumnUniqueIds { get; set; }
+```
+
+#### Property Value
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter.CountyId'></a>
+
+## BuildingDataByStreetParameter\.CountyId Property
+
+Gets or sets the county part that narrows the street resolution; required with [SIMC](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter.SIMC 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByStreetParameter\.SIMC')\.
+
+The street is then read under every polygon part of that county, because an address point is filed under the part it lies in.
+
+```csharp
+public System.Nullable<int> CountyId { get; set; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+### Example
+55417
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter.FilterGroup'></a>
+
+## BuildingDataByStreetParameter\.FilterGroup Property
+
+Gets or sets the optional filters the buildings of the street must match, in the body shape of `countbyfiltergroup`; null counts every building of the street that has a building data row\.
+
+```csharp
+public DiGi.PostgreSQL.Table.Classes.FilterGroup? FilterGroup { get; set; }
+```
+
+#### Property Value
+[DiGi\.PostgreSQL\.Table\.Classes\.FilterGroup](https://learn.microsoft.com/en-us/dotnet/api/digi.postgresql.table.classes.filtergroup 'DiGi\.PostgreSQL\.Table\.Classes\.FilterGroup')
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter.Limit'></a>
+
+## BuildingDataByStreetParameter\.Limit Property
+
+Gets or sets the number of building rows to return besides the count: null or 0 answers the count only, 1 to 1000 returns that many rows; outside that range the request is refused with 400, never clamped\.
+
+```csharp
+public System.Nullable<int> Limit { get; set; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+### Example
+0
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter.SIMC'></a>
+
+## BuildingDataByStreetParameter\.SIMC Property
+
+Gets or sets the TERYT SIMC id of the locality, as the address points carry it \(leading zeros are significant\), or null to resolve [Text](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter.Text 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByStreetParameter\.Text')\.
+
+```csharp
+public string? SIMC { get; set; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+### Example
+0918123
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter.SortConditions'></a>
+
+## BuildingDataByStreetParameter\.SortConditions Property
+
+Gets or sets the optional sort order of the returned rows, applied in list order \(`NULLS LAST`, ties broken by `reference`\)\. Ignored when no rows are asked for\.
+
+```csharp
+public System.Collections.Generic.List<DiGi.PostgreSQL.Table.Classes.SortCondition>? SortConditions { get; set; }
+```
+
+#### Property Value
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[DiGi\.PostgreSQL\.Table\.Classes\.SortCondition](https://learn.microsoft.com/en-us/dotnet/api/digi.postgresql.table.classes.sortcondition 'DiGi\.PostgreSQL\.Table\.Classes\.SortCondition')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter.Text'></a>
+
+## BuildingDataByStreetParameter\.Text Property
+
+Gets or sets the street name to resolve, as typed \(typos, missing diacritics and partial names are tolerated\); ignored when [SIMC](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter.SIMC 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByStreetParameter\.SIMC') is sent\.
+
+The street of the best-ranked address point is taken - its locality and street ids - so send [CountyId](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter.CountyId 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByStreetParameter\.CountyId') as well when the name is common: `Korfantego` alone may resolve to a street in another town. The answer names the street it resolved to.
+
+```csharp
+public string? Text { get; set; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+### Example
+Wojciecha Korfantego
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter.ULIC'></a>
+
+## BuildingDataByStreetParameter\.ULIC Property
+
+Gets or sets the TERYT ULIC id of the street within [SIMC](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter.SIMC 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByStreetParameter\.SIMC'), or null for a locality without streets\. Ignored without [SIMC](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter.SIMC 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByStreetParameter\.SIMC')\.
+
+```csharp
+public string? ULIC { get; set; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+### Example
+09357
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult'></a>
+
+## BuildingDataByStreetResult Class
+
+The answer of `POST gis/buildingdata/bystreet`: the street the request resolved to, how many address points and buildings it holds, how many of those buildings match the filters, and optionally the matching building rows\.
+
+[AddressPoints](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult.AddressPoints 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByStreetResult\.AddressPoints') counts every PRG address point of the street, matched or not; [Buildings](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult.Buildings 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByStreetResult\.Buildings') counts the distinct buildings those points are matched to; [Count](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult.Count 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByStreetResult\.Count') counts the `building_data` rows of those buildings that match the filters - a building with no `building_data` row is never counted, so without filters [Count](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult.Count 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByStreetResult\.Count') may be below [Buildings](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult.Buildings 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByStreetResult\.Buildings'). A building on the street with no address point on it is not reached.
+
+```csharp
+public class BuildingDataByStreetResult : DiGi.Core.Classes.SerializableObject
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [DiGi\.Core\.Classes\.Object](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.object 'DiGi\.Core\.Classes\.Object') → [DiGi\.Core\.Classes\.SerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.serializableobject 'DiGi\.Core\.Classes\.SerializableObject') → BuildingDataByStreetResult
+### Constructors
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult.BuildingDataByStreetResult(DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult)'></a>
+
+## BuildingDataByStreetResult\(BuildingDataByStreetResult\) Constructor
+
+Initializes a new instance of the [BuildingDataByStreetResult](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByStreetResult') class by copying an existing instance\.
+
+```csharp
+public BuildingDataByStreetResult(DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult? buildingDataByStreetResult);
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult.BuildingDataByStreetResult(DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult).buildingDataByStreetResult'></a>
+
+`buildingDataByStreetResult` [BuildingDataByStreetResult](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByStreetResult')
+
+The source result to copy from\.
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult.BuildingDataByStreetResult(string,string,string,string,System.Collections.Generic.IEnumerable_int_,int,int,long,System.Collections.Generic.IEnumerable_DiGi.GIS.WebAPI.Classes.BuildingDataByStreetItem_)'></a>
+
+## BuildingDataByStreetResult\(string, string, string, string, IEnumerable\<int\>, int, int, long, IEnumerable\<BuildingDataByStreetItem\>\) Constructor
+
+Initializes a new instance of the [BuildingDataByStreetResult](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByStreetResult') class\.
+
+```csharp
+public BuildingDataByStreetResult(string? streetName, string? localityName, string? simc, string? ulic, System.Collections.Generic.IEnumerable<int>? countyIds, int addressPoints, int buildings, long count, System.Collections.Generic.IEnumerable<DiGi.GIS.WebAPI.Classes.BuildingDataByStreetItem>? items);
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult.BuildingDataByStreetResult(string,string,string,string,System.Collections.Generic.IEnumerable_int_,int,int,long,System.Collections.Generic.IEnumerable_DiGi.GIS.WebAPI.Classes.BuildingDataByStreetItem_).streetName'></a>
+
+`streetName` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The street name, or null for a locality without streets\.
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult.BuildingDataByStreetResult(string,string,string,string,System.Collections.Generic.IEnumerable_int_,int,int,long,System.Collections.Generic.IEnumerable_DiGi.GIS.WebAPI.Classes.BuildingDataByStreetItem_).localityName'></a>
+
+`localityName` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The locality name\.
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult.BuildingDataByStreetResult(string,string,string,string,System.Collections.Generic.IEnumerable_int_,int,int,long,System.Collections.Generic.IEnumerable_DiGi.GIS.WebAPI.Classes.BuildingDataByStreetItem_).simc'></a>
+
+`simc` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The TERYT SIMC id of the locality\.
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult.BuildingDataByStreetResult(string,string,string,string,System.Collections.Generic.IEnumerable_int_,int,int,long,System.Collections.Generic.IEnumerable_DiGi.GIS.WebAPI.Classes.BuildingDataByStreetItem_).ulic'></a>
+
+`ulic` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The TERYT ULIC id of the street, or null for a locality without streets\.
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult.BuildingDataByStreetResult(string,string,string,string,System.Collections.Generic.IEnumerable_int_,int,int,long,System.Collections.Generic.IEnumerable_DiGi.GIS.WebAPI.Classes.BuildingDataByStreetItem_).countyIds'></a>
+
+`countyIds` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The county parts the street was read under\. They are copied\.
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult.BuildingDataByStreetResult(string,string,string,string,System.Collections.Generic.IEnumerable_int_,int,int,long,System.Collections.Generic.IEnumerable_DiGi.GIS.WebAPI.Classes.BuildingDataByStreetItem_).addressPoints'></a>
+
+`addressPoints` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The number of address points of the street\.
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult.BuildingDataByStreetResult(string,string,string,string,System.Collections.Generic.IEnumerable_int_,int,int,long,System.Collections.Generic.IEnumerable_DiGi.GIS.WebAPI.Classes.BuildingDataByStreetItem_).buildings'></a>
+
+`buildings` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The number of distinct buildings the address points are matched to\.
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult.BuildingDataByStreetResult(string,string,string,string,System.Collections.Generic.IEnumerable_int_,int,int,long,System.Collections.Generic.IEnumerable_DiGi.GIS.WebAPI.Classes.BuildingDataByStreetItem_).count'></a>
+
+`count` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The number of those buildings whose building data matches the filters\.
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult.BuildingDataByStreetResult(string,string,string,string,System.Collections.Generic.IEnumerable_int_,int,int,long,System.Collections.Generic.IEnumerable_DiGi.GIS.WebAPI.Classes.BuildingDataByStreetItem_).items'></a>
+
+`items` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[BuildingDataByStreetItem](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByStreetItem 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByStreetItem')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The building rows asked for, or null when only the count was asked for\. They are cloned\.
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult.BuildingDataByStreetResult(System.Text.Json.Nodes.JsonObject)'></a>
+
+## BuildingDataByStreetResult\(JsonObject\) Constructor
+
+Initializes a new instance of the [BuildingDataByStreetResult](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByStreetResult') class from a JSON object\.
+
+```csharp
+public BuildingDataByStreetResult(System.Text.Json.Nodes.JsonObject? jsonObject);
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult.BuildingDataByStreetResult(System.Text.Json.Nodes.JsonObject).jsonObject'></a>
+
+`jsonObject` [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')
+
+The JSON object containing the result data\.
+### Properties
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult.AddressPoints'></a>
+
+## BuildingDataByStreetResult\.AddressPoints Property
+
+Gets the number of address points of the street, matched to a building or not\.
+
+```csharp
+public int AddressPoints { get; }
+```
+
+#### Property Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult.Buildings'></a>
+
+## BuildingDataByStreetResult\.Buildings Property
+
+Gets the number of distinct buildings the address points of the street are matched to\.
+
+```csharp
+public int Buildings { get; }
+```
+
+#### Property Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult.Count'></a>
+
+## BuildingDataByStreetResult\.Count Property
+
+Gets the number of buildings of the street whose building data matches the filters\.
+
+```csharp
+public long Count { get; }
+```
+
+#### Property Value
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult.CountyIds'></a>
+
+## BuildingDataByStreetResult\.CountyIds Property
+
+Gets a copy of the county parts the street was read under\.
+
+```csharp
+public System.Collections.Generic.List<int>? CountyIds { get; }
+```
+
+#### Property Value
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult.Items'></a>
+
+## BuildingDataByStreetResult\.Items Property
+
+Gets clones of the building rows asked for, or null when only the count was asked for\.
+
+```csharp
+public System.Collections.Generic.List<DiGi.GIS.WebAPI.Classes.BuildingDataByStreetItem>? Items { get; }
+```
+
+#### Property Value
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[BuildingDataByStreetItem](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByStreetItem 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByStreetItem')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult.LocalityName'></a>
+
+## BuildingDataByStreetResult\.LocalityName Property
+
+Gets the locality name\.
+
+```csharp
+public string? LocalityName { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult.SIMC'></a>
+
+## BuildingDataByStreetResult\.SIMC Property
+
+Gets the TERYT SIMC id of the locality\.
+
+```csharp
+public string? SIMC { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult.StreetName'></a>
+
+## BuildingDataByStreetResult\.StreetName Property
+
+Gets the street name, or null for a locality without streets\.
+
+```csharp
+public string? StreetName { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult.ULIC'></a>
+
+## BuildingDataByStreetResult\.ULIC Property
+
+Gets the TERYT ULIC id of the street, or null for a locality without streets\.
+
+```csharp
+public string? ULIC { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.GIS.WebAPI.Classes.BuildingDataBySubdivisionIdsParameter'></a>
 
 ## BuildingDataBySubdivisionIdsParameter Class
@@ -4007,6 +4542,47 @@ The cancellation token to observe\.
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 A task that represents the asynchronous operation\. 200 with one item per matched address point in rank order \(an empty array when none\), 400 for a missing or empty text, a text that normalises to nothing, an out\-of\-range limit or county id, a negative timeout, an unknown column or an entry naming no column, 404 when a building data read could not run, 503 for a transient database failure, or 500\.
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataController.GetByStreetAsync(DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter,int,System.Threading.CancellationToken)'></a>
+
+## BuildingDataController\.GetByStreetAsync\(BuildingDataByStreetParameter, int, CancellationToken\) Method
+
+Answers a question about the buildings of one street in one call: how many address points and buildings the street holds, how many of those buildings match the caller's filters, and optionally the matching building rows with their house numbers\.
+
+Street resolution. With `SIMC` (and `CountyId`, required with it) the street is the TERYT pair `SIMC` + `ULIC`; a null `ULIC` names a locality without streets. Otherwise `Text` is resolved through the address search (`addresspoint/buildingsbyaddress`, narrowed by `CountyId` when sent) and the street of the best-ranked address point is taken; the answer names the street, locality and ids it resolved to, so a caller can tell a wrong guess. The street is then read under every polygon part of its county ([DiGi\.GIS\.PostgreSQL\.Query\.SiblingCountyIdsAsync\(DiGi\.GIS\.PostgreSQL\.Classes\.AdministrativeAreal2DPostgreSQLConverter,System\.Collections\.Generic\.IEnumerable\{System\.Int32\},System\.Int32,System\.Threading\.CancellationToken\)](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.postgresql.query.siblingcountyidsasync#digi-gis-postgresql-query-siblingcountyidsasync(digi-gis-postgresql-classes-administrativeareal2dpostgresqlconverter-system-collections-generic-ienumerable{system-int32}-system-int32-system-threading-cancellationtoken) 'DiGi\.GIS\.PostgreSQL\.Query\.SiblingCountyIdsAsync\(DiGi\.GIS\.PostgreSQL\.Classes\.AdministrativeAreal2DPostgreSQLConverter,System\.Collections\.Generic\.IEnumerable\{System\.Int32\},System\.Int32,System\.Threading\.CancellationToken\)')), with no 100-row page: every address point of the street, in house number order.
+
+Counting. The points matched to a building give the street's buildings, grouped by county part; each part is counted with `reference IN (those buildings)` plus the caller's `FilterGroup` and the counts are summed, one part after another. `Count` is of `building_data` rows, so a building with no row is not counted, and a building with no address point on the street is not reached at all.
+
+Rows. `Limit` 1-1000 also returns the matching buildings - `reference`, the street's house numbers pointing at it, and the projected `ColumnUniqueIds` (the `byaddress` default when null) - ordered by `SortConditions`; null or 0 answers the count only. Rows are read from one county part: a street whose buildings span several parts answers 400 for a row request (the count is still available with `Limit` 0).
+
+Recipe - the residential buildings of a street: body `{"Text": "Wojciecha Korfantego", "CountyId": 55417, "FilterGroup": {"FilterConditions": [{"ColumnUniqueId": "is_residential", "FilterOperator": "Equals", "Value": true}]}}`.
+
+```csharp
+public System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> GetByStreetAsync(DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter? buildingDataByStreetParameter, int commandTimeout=600, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataController.GetByStreetAsync(DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter,int,System.Threading.CancellationToken).buildingDataByStreetParameter'></a>
+
+`buildingDataByStreetParameter` [BuildingDataByStreetParameter](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByStreetParameter')
+
+The street, the optional filters, and the optional rows to return\.
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataController.GetByStreetAsync(DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for each command\. A value of 0 disables the timeout; a negative value is refused with HTTP 400\.
+
+<a name='DiGi.GIS.WebAPI.Classes.BuildingDataController.GetByStreetAsync(DiGi.GIS.WebAPI.Classes.BuildingDataByStreetParameter,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken') to observe while waiting for the task to complete\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+A task that represents the asynchronous operation\. 200 with the [BuildingDataByStreetResult](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.BuildingDataByStreetResult 'DiGi\.GIS\.WebAPI\.Classes\.BuildingDataByStreetResult') \(zero counts when the street holds no address point\), 400 for a missing street, a `SIMC` without `CountyId`, a non\-positive county id, a limit outside 0\-1000, a negative timeout, an invalid filter or column, a street over [MaximumStreetAddressPointCount](DiGi.GIS.WebAPI.Constants.md#DiGi.GIS.WebAPI.Constants.BuildingData.MaximumStreetAddressPointCount 'DiGi\.GIS\.WebAPI\.Constants\.BuildingData\.MaximumStreetAddressPointCount') points or a row request spanning several county parts, 404 when no address point matches `Text` or a building data read could not run, 503 for a transient database failure, or 500\.
 
 <a name='DiGi.GIS.WebAPI.Classes.BuildingDataController.GetCategoriesAsync(int,System.Threading.CancellationToken)'></a>
 

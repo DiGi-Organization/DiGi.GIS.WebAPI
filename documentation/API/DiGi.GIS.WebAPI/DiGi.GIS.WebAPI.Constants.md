@@ -149,6 +149,21 @@ public static readonly int MaximumLimit;
 #### Field Value
 [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
 
+<a name='DiGi.GIS.WebAPI.Constants.BuildingData.MaximumStreetAddressPointCount'></a>
+
+## BuildingData\.MaximumStreetAddressPointCount Field
+
+The largest number of address points one street of `bystreet` may hold\.
+
+A street is read in one statement and its buildings travel into one `reference = ANY(@array)` parameter per county part. A city street holds tens to a few hundred points (ul. Wojciecha Korfantego, Warszawa: 88); the ceiling bounds the statement against a pathological locality without streets, and a street beyond it answers 400 rather than a partial count.
+
+```csharp
+public static readonly int MaximumStreetAddressPointCount;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
 <a name='DiGi.GIS.WebAPI.Constants.BuildingData.MinimumLimit'></a>
 
 ## BuildingData\.MinimumLimit Field

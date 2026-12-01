@@ -63,5 +63,11 @@ namespace DiGi.GIS.WebAPI.Constants
         /// <para>The ceiling bounds the rows one request may return and the sort work behind them; it is far above any realistic top-N question (DiGi-Organization/DiGi.GIS.WebAPI#84).</para>
         /// </summary>
         public static readonly int MaximumLimit = 1000;
+
+        /// <summary>
+        /// The largest number of address points one street of <c>bystreet</c> may hold.
+        /// <para>A street is read in one statement and its buildings travel into one <c>reference = ANY(@array)</c> parameter per county part. A city street holds tens to a few hundred points (ul. Wojciecha Korfantego, Warszawa: 88); the ceiling bounds the statement against a pathological locality without streets, and a street beyond it answers 400 rather than a partial count.</para>
+        /// </summary>
+        public static readonly int MaximumStreetAddressPointCount = 20000;
     }
 }

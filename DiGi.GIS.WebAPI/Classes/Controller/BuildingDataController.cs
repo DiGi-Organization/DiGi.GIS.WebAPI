@@ -1774,6 +1774,256 @@ namespace DiGi.GIS.WebAPI.Classes
         }
 
         /// <summary>
+        /// Answers a question about the buildings of one street in one call: how many address points and buildings the street holds, how many of those buildings match the caller's filters, and optionally the matching building rows with their house numbers.
+        /// <para>Street resolution. With <c>SIMC</c> (and <c>CountyId</c>, required with it) the street is the TERYT pair <c>SIMC</c> + <c>ULIC</c>; a null <c>ULIC</c> names a locality without streets. Otherwise <c>Text</c> is resolved through the address search (<c>addresspoint/buildingsbyaddress</c>, narrowed by <c>CountyId</c> when sent) and the street of the best-ranked address point is taken; the answer names the street, locality and ids it resolved to, so a caller can tell a wrong guess. The street is then read under every polygon part of its county (<see cref="PostgreSQL.Query.SiblingCountyIdsAsync"/>), with no 100-row page: every address point of the street, in house number order.</para>
+        /// <para>Counting. The points matched to a building give the street's buildings, grouped by county part; each part is counted with <c>reference IN (those buildings)</c> plus the caller's <c>FilterGroup</c> and the counts are summed, one part after another. <c>Count</c> is of <c>building_data</c> rows, so a building with no row is not counted, and a building with no address point on the street is not reached at all.</para>
+        /// <para>Rows. <c>Limit</c> 1-1000 also returns the matching buildings - <c>reference</c>, the street's house numbers pointing at it, and the projected <c>ColumnUniqueIds</c> (the <c>byaddress</c> default when null) - ordered by <c>SortConditions</c>; null or 0 answers the count only. Rows are read from one county part: a street whose buildings span several parts answers 400 for a row request (the count is still available with <c>Limit</c> 0).</para>
+        /// <para>Recipe - the residential buildings of a street: body <c>{"Text": "Wojciecha Korfantego", "CountyId": 55417, "FilterGroup": {"FilterConditions": [{"ColumnUniqueId": "is_residential", "FilterOperator": "Equals", "Value": true}]}}</c>.</para>
+        /// </summary>
+        /// <param name="buildingDataByStreetParameter">The street, the optional filters, and the optional rows to return.</param>
+        /// <param name="commandTimeout">The timeout in seconds for each command. A value of 0 disables the timeout; a negative value is refused with HTTP 400.</param>
+        /// <param name="cancellationToken">The <see cref="CancellationToken"/> to observe while waiting for the task to complete.</param>
+        /// <returns>A task that represents the asynchronous operation. 200 with the <see cref="BuildingDataByStreetResult"/> (zero counts when the street holds no address point), 400 for a missing street, a <c>SIMC</c> without <c>CountyId</c>, a non-positive county id, a limit outside 0-1000, a negative timeout, an invalid filter or column, a street over <see cref="Constants.BuildingData.MaximumStreetAddressPointCount"/> points or a row request spanning several county parts, 404 when no address point matches <c>Text</c> or a building data read could not run, 503 for a transient database failure, or 500.</returns>
+        [HttpPost("bystreet", Name = $"{nameof(BuildingDataController)}_{nameof(GetByStreetAsync)}")]
+        [ApiExplorerSettings(IgnoreApi = false)]
+        [ProducesResponseType(typeof(BuildingDataByStreetResult), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest, Description = "The street is missing, SIMC came without CountyId, a county id, limit or timeout is out of range, a filter, sort or projected column is invalid, the street holds too many address points, or rows were asked for a street spanning several county parts.")]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> GetByStreetAsync([FromBody] BuildingDataByStreetParameter? buildingDataByStreetParameter, [Minimum(0), FromQuery(Name = "commandtimeout")] int commandTimeout = 600, CancellationToken cancellationToken = default)
+        {
+            Serilog.Modify.Log("{Type}:{Name} started", nameof(BuildingDataController), nameof(GetByStreetAsync));
+
+            if (buildingDataByStreetParameter is null || commandTimeout < 0)
+            {
+                return BadRequest();
+            }
+
+            Serilog.Modify.Log("Text provided: {Text}, CountyId provided: {CountyId}, SIMC provided: {SIMC}, ULIC provided: {ULIC}, Limit provided: {Limit}", buildingDataByStreetParameter.Text ?? string.Empty, buildingDataByStreetParameter.CountyId?.ToString(CultureInfo.InvariantCulture) ?? string.Empty, buildingDataByStreetParameter.SIMC ?? string.Empty, buildingDataByStreetParameter.ULIC ?? string.Empty, buildingDataByStreetParameter.Limit?.ToString(CultureInfo.InvariantCulture) ?? string.Empty);
+
+            int limit = buildingDataByStreetParameter.Limit ?? 0;
+            if (limit < 0 || limit > Constants.BuildingData.MaximumLimit)
+            {
+                return Problem(detail: $"Limit must be between 0 and {Constants.BuildingData.MaximumLimit}; {limit} is refused, not clamped.", statusCode: 400);
+            }
+
+            if (buildingDataByStreetParameter.CountyId is int countyId_Parameter && countyId_Parameter <= 0)
+            {
+                return Problem(detail: "CountyId must be positive.", statusCode: 400);
+            }
+
+            bool bySIMC = !string.IsNullOrWhiteSpace(buildingDataByStreetParameter.SIMC);
+            if (bySIMC && buildingDataByStreetParameter.CountyId is null)
+            {
+                return Problem(detail: "CountyId is required with SIMC.", statusCode: 400);
+            }
+
+            if (!bySIMC && PostgreSQL.Query.SearchText(buildingDataByStreetParameter.Text) is null)
+            {
+                return Problem(detail: "Send the street as Text, or as SIMC (and ULIC) with CountyId.", statusCode: 400);
+            }
+
+            try
+            {
+                List<string>? columnUniqueIds = null;
+                if (limit > 0)
+                {
+                    List<string>? columns = buildingDataByStreetParameter.ColumnUniqueIds is { Count: > 0 } ? buildingDataByStreetParameter.ColumnUniqueIds : null;
+                    (IActionResult? actionResult_Columns, List<string>? columnUniqueIds_Resolved) = await ColumnUniqueIdsAsync(columns, Constants.BuildingData.ByAddressDefaultColumnUniqueIds, commandTimeout, cancellationToken);
+                    if (actionResult_Columns is not null)
+                    {
+                        return actionResult_Columns;
+                    }
+
+                    // The rows are keyed back to their house numbers by reference, so reference is always projected.
+                    string? uniqueId_Reference = DiGi.GIS.IO.Constants.Column.Reference.UniqueId();
+                    columnUniqueIds = columnUniqueIds_Resolved ?? [];
+                    if (uniqueId_Reference is not null && !columnUniqueIds.Contains(uniqueId_Reference, StringComparer.Ordinal))
+                    {
+                        columnUniqueIds.Insert(0, uniqueId_Reference);
+                    }
+                }
+
+                string simc;
+                string? ulic;
+                int countyId_Street;
+                if (bySIMC)
+                {
+                    simc = buildingDataByStreetParameter.SIMC!.Trim();
+                    ulic = string.IsNullOrWhiteSpace(buildingDataByStreetParameter.ULIC) ? null : buildingDataByStreetParameter.ULIC.Trim();
+                    countyId_Street = buildingDataByStreetParameter.CountyId!.Value;
+                }
+                else
+                {
+                    List<GIS.Classes.AddressPointMatch>? addressPointMatches_Search = await addressPointPostgreSQLConverter.GetAddressPointMatchesByAddressAsync(buildingDataByStreetParameter.Text, null, buildingDataByStreetParameter.CountyId, 1, commandTimeout, cancellationToken);
+                    if (addressPointMatches_Search is null)
+                    {
+                        Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "Address points could not be searched: no connection could be built");
+                        return StatusCode(500, "Address points could not be searched.");
+                    }
+
+                    GIS.Classes.AddressPointMatch? addressPointMatch_Top = addressPointMatches_Search.FirstOrDefault();
+                    if (addressPointMatch_Top?.AddressPoint?.SIMC is not string simc_Top || string.IsNullOrWhiteSpace(simc_Top) || addressPointMatch_Top.CountyId is not int countyId_Top)
+                    {
+                        return Problem(detail: "No address point matches the text; check the street name, or narrow it with CountyId.", statusCode: 404);
+                    }
+
+                    simc = simc_Top;
+                    ulic = addressPointMatch_Top.AddressPoint.ULIC;
+                    countyId_Street = countyId_Top;
+                }
+
+                // A point is filed under the county part it lies in, so the street is read under every part of its county.
+                HashSet<int>? countyIds = await PostgreSQL.Query.SiblingCountyIdsAsync(administrativeAreal2DPostgreSQLConverter, [countyId_Street], commandTimeout, cancellationToken);
+                if (countyIds is null)
+                {
+                    Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "County parts could not be resolved: the administrative_areal_2d lookup could not run");
+                    return StatusCode(500, "County parts could not be resolved.");
+                }
+
+                List<int> countyIds_Sorted = [.. countyIds.OrderBy(x => x)];
+
+                List<GIS.Classes.AddressPointMatch>? addressPointMatches = await addressPointPostgreSQLConverter.GetAddressPointMatchesByStreetAsync(countyIds_Sorted, simc, ulic, Constants.BuildingData.MaximumStreetAddressPointCount + 1, commandTimeout, cancellationToken);
+                if (addressPointMatches is null)
+                {
+                    Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "The street could not be read: no connection could be built");
+                    return StatusCode(500, "The street could not be read.");
+                }
+
+                if (addressPointMatches.Count > Constants.BuildingData.MaximumStreetAddressPointCount)
+                {
+                    return Problem(detail: $"The street holds more than {Constants.BuildingData.MaximumStreetAddressPointCount} address points; narrow the request.", statusCode: 400);
+                }
+
+                // A reference is unique only within its county part, so a building is keyed by both.
+                Dictionary<int, List<string>> references_ByCountyId = [];
+                Dictionary<string, List<string>> houseNumbers_ByKey = new(StringComparer.Ordinal);
+                foreach (GIS.Classes.AddressPointMatch addressPointMatch in addressPointMatches)
+                {
+                    if (string.IsNullOrWhiteSpace(addressPointMatch.Reference) || addressPointMatch.CountyId is not int countyId_Match)
+                    {
+                        continue;
+                    }
+
+                    if (!references_ByCountyId.TryGetValue(countyId_Match, out List<string>? references))
+                    {
+                        references = [];
+                        references_ByCountyId[countyId_Match] = references;
+                    }
+
+                    string key = string.Concat(countyId_Match.ToString(CultureInfo.InvariantCulture), "/", addressPointMatch.Reference);
+                    if (!houseNumbers_ByKey.TryGetValue(key, out List<string>? houseNumbers))
+                    {
+                        houseNumbers = [];
+                        houseNumbers_ByKey[key] = houseNumbers;
+                        references.Add(addressPointMatch.Reference);
+                    }
+
+                    if (addressPointMatch.AddressPoint?.HouseNumber is string houseNumber && !string.IsNullOrWhiteSpace(houseNumber) && !houseNumbers.Contains(houseNumber, StringComparer.Ordinal))
+                    {
+                        houseNumbers.Add(houseNumber);
+                    }
+                }
+
+                // One part after another, never in parallel: concurrent requests exhaust the Npgsql pool.
+                long count = 0;
+                foreach (KeyValuePair<int, List<string>> keyValuePair in references_ByCountyId)
+                {
+                    DiGi.PostgreSQL.Table.Classes.FilterGroup? filterGroup_County = Create.ReferenceFilterGroup(buildingDataByStreetParameter.FilterGroup, keyValuePair.Value);
+                    if (filterGroup_County is null)
+                    {
+                        continue;
+                    }
+
+                    long? count_County = await buildingDataPostgreSQLConverter.GetCountByFilterGroupAsync(filterGroup_County, keyValuePair.Key, commandTimeout, cancellationToken);
+                    if (count_County is null)
+                    {
+                        Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "Building data could not be counted for county part {CountyId}", keyValuePair.Key);
+                        return NotFound();
+                    }
+
+                    count += count_County.Value;
+                }
+
+                List<BuildingDataByStreetItem>? buildingDataByStreetItems = null;
+                if (limit > 0)
+                {
+                    buildingDataByStreetItems = [];
+                    if (references_ByCountyId.Count > 1)
+                    {
+                        return Problem(detail: $"The buildings of the street span {references_ByCountyId.Count} county parts; rows are read from one. Send Limit 0 for the count.", statusCode: 400);
+                    }
+
+                    foreach (KeyValuePair<int, List<string>> keyValuePair in references_ByCountyId)
+                    {
+                        DiGi.PostgreSQL.Table.Classes.FilterGroup? filterGroup_County = Create.ReferenceFilterGroup(buildingDataByStreetParameter.FilterGroup, keyValuePair.Value);
+                        if (filterGroup_County is null)
+                        {
+                            continue;
+                        }
+
+                        Table? table = await buildingDataPostgreSQLConverter.PullByFilterGroupAsync(filterGroup_County, keyValuePair.Key, columnUniqueIds, orderBy: buildingDataByStreetParameter.SortConditions, limit: limit, commandTimeout: commandTimeout, cancellationToken: cancellationToken);
+                        if (table is null)
+                        {
+                            Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "Building data could not be read for county part {CountyId}", keyValuePair.Key);
+                            return NotFound();
+                        }
+
+                        Column? column_Reference = table.Columns.FirstOrDefault(x => string.Equals(DiGi.PostgreSQL.Table.Query.UniqueId(x), DiGi.GIS.IO.Constants.Column.Reference.UniqueId(), StringComparison.Ordinal));
+                        if (column_Reference is null)
+                        {
+                            Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "The projected table holds no reference column");
+                            return StatusCode(500, "The projected building data holds no reference column.");
+                        }
+
+                        foreach (Row row in table.Rows)
+                        {
+                            if (row[column_Reference.Index] is not string reference_Row || reference_Row.Length == 0)
+                            {
+                                continue;
+                            }
+
+                            houseNumbers_ByKey.TryGetValue(string.Concat(keyValuePair.Key.ToString(CultureInfo.InvariantCulture), "/", reference_Row), out List<string>? houseNumbers_Row);
+                            buildingDataByStreetItems.Add(new BuildingDataByStreetItem(reference_Row, houseNumbers_Row, ToJsonObject(table, row)));
+                        }
+                    }
+                }
+
+                GIS.Classes.AddressPoint? addressPoint_First = addressPointMatches.FirstOrDefault()?.AddressPoint;
+                BuildingDataByStreetResult buildingDataByStreetResult = new(addressPoint_First?.StreetName, addressPoint_First?.LocalityName, simc, ulic, countyIds_Sorted, addressPointMatches.Count, houseNumbers_ByKey.Count, count, buildingDataByStreetItems);
+
+                string? json = Core.Convert.ToSystem_String(buildingDataByStreetResult);
+                if (string.IsNullOrWhiteSpace(json))
+                {
+                    return StatusCode(500, "The answer could not be serialized.");
+                }
+
+                return Content(json, "application/json");
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (NpgsqlException exception) when (exception.IsTransient)
+            {
+                Serilog.Modify.Log(exception, "{Type}:{Name} failed (transient database failure)", nameof(BuildingDataController), nameof(GetByStreetAsync));
+                HttpContext.Response.Headers["Retry-After"] = "30";
+                return StatusCode(503, "Database temporarily unavailable; retry shortly");
+            }
+            catch (DiGi.PostgreSQL.Table.Classes.InvalidFilterException exception)
+            {
+                Serilog.Modify.Log(exception, "{Type}:{Name} refused an invalid filter", nameof(BuildingDataController), nameof(GetByStreetAsync));
+                return Problem(detail: exception.Message, statusCode: 400);
+            }
+            catch (Exception exception)
+            {
+                Serilog.Modify.Log(exception, "{Type}:{Name} failed", nameof(BuildingDataController), nameof(GetByStreetAsync));
+                return StatusCode(500, "Internal server error during database query");
+            }
+        }
+
+        /// <summary>
         /// Asynchronously counts the building data rows of an administrative area, optionally narrowed by a dynamic hierarchical filter group, in one call.
         /// <para>An invalid filter column, or a filter value the column's type cannot convert, is refused with 400 Bad Request naming the offending column and, where known, the operator (DiGi-Organization/DiGi.GIS.WebAPI#54).</para>
         /// <para>Resolution (DiGi-Organization/DiGi.GIS.WebAPI#83): (1) the area reference is read by id, and a missing one answers 404. (2) A <b>Subdivision</b> is resolved through its <b>polygon</b>: every building whose bounding-box centre lies strictly inside it (a centre on the boundary belongs to neither side), whatever subdivision it is filed under - the same set <c>building2d/building2Dreferencesbyadministrativeareal2Did</c> answers. The buildings are grouped by county partition and each partition is counted with <c>reference IN (those buildings)</c> plus the caller's filters. A subdivision that only partly overlaps the polygon contributes exactly its buildings inside it. A Subdivision whose polygon holds no building centre answers 204. (3) A <b>County</b> is counted as its own partition. (4) A <b>Municipality</b>, <b>Voivodeship</b> or <b>Country</b> is resolved to its Subdivision children, grouped by the county partition they sit in, and each partition is counted with <c>subdivision_id IN (that county's subdivisions)</c> plus the caller's filters; one that resolves to no Subdivision answers 204. (5) The per-partition counts are <b>summed</b>, strictly one after another, never in parallel, because concurrent requests exhaust the Npgsql pool and turn healthy endpoints into 500s.</para>
