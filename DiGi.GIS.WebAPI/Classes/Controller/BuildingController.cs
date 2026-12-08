@@ -350,8 +350,9 @@ namespace DiGi.GIS.WebAPI.Classes
         /// </summary>
         /// <param name="countyId">The optional integer identifier of the county to filter the count; if null, the count is retrieved across all counties.</param>
         /// <param name="estimated">A boolean value indicating whether to read the estimated count from database statistics for faster execution on large partitions. An unanalysed partition returns 204 NoContent.</param>
-        /// <param name="analyze">A boolean value indicating whether to run an analysis operation before fetching the estimated count to ensure higher accuracy.</param>
+        /// <param name="analyze">A boolean value indicating whether to run an analysis operation before fetching the estimated count to ensure higher accuracy. Setting it requires the <c>key</c> header; without a valid key the request answers HTTP 401.</param>
         /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout; a negative value is refused with HTTP 400. Defaults to 600 seconds.</param>
+        /// <param name="key">The secret access key supplied in the request header. Required only when <paramref name="analyze"/> is <c>true</c>.</param>
         /// <param name="cancellationToken">The <see cref="CancellationToken"/> to observe for cancellation requests.</param>
         /// <returns>An <see cref="IActionResult"/> containing the row count as a long integer, 0 for a county part that has no partition (it holds no rows), 204 NoContent when the partition exists but is unanalysed, or 404 NotFound when <paramref name="countyId"/> is not a county part.</returns>
         [HttpGet("count", Name = $"{nameof(BuildingController)}_{nameof(GetCountAsync)}")]
@@ -362,9 +363,15 @@ namespace DiGi.GIS.WebAPI.Classes
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetCountAsync([FromQuery(Name = "countyid")] int? countyId, [FromQuery(Name = "estimated")] bool estimated = false, [FromQuery(Name = "analyze")] bool analyze = false, [Minimum(0), FromQuery(Name = "commandtimeout")] int commandTimeout = 600, CancellationToken cancellationToken = default)
+        public async Task<IActionResult> GetCountAsync([FromQuery(Name = "countyid")] int? countyId, [FromQuery(Name = "estimated")] bool estimated = false, [FromQuery(Name = "analyze")] bool analyze = false, [Minimum(0), FromQuery(Name = "commandtimeout")] int commandTimeout = 600, [FromHeader(Name = "key")] string? key = null, CancellationToken cancellationToken = default)
         {
             Serilog.Modify.Log("{Type}:{Name} started for county {CountyId}", nameof(BuildingController), nameof(GetCountAsync), countyId?.ToString(CultureInfo.CurrentCulture) ?? string.Empty);
+
+            if (analyze && !GISWebAPIConfigurationFileWatcher.IsAuthorized(key))
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "{Type}:{Name} analyze not authorized", nameof(BuildingController), nameof(GetCountAsync));
+                return Unauthorized();
+            }
 
             if (buildingPostgreSQLConverter is null)
             {
