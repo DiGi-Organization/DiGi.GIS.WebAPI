@@ -102,6 +102,7 @@ namespace DiGi.GIS.WebAPI.Classes
 
                     if (building2Ds_PostgreSQL is not null && building2Ds_PostgreSQL.Count > 0)
                     {
+                        int failedCount = 0;
                         int imagelessCount = 0;
 
                         foreach (PostgreSQL.Classes.Building2D building2D_PostgreSQL in building2Ds_PostgreSQL)
@@ -115,15 +116,18 @@ namespace DiGi.GIS.WebAPI.Classes
                             }
 
                             GIS.Classes.OrtoDatas? ortoDatas = await GIS.Create.OrtoDatas(httpClient_Geoportal, building2D, ortoDatasBuilding2DOptions.Years, ortoDatasBuilding2DOptions.Offset, ortoDatasBuilding2DOptions.Width, ortoDatasBuilding2DOptions.Reduce, squared: true);
+                            // Null when any year could not be fetched: an incomplete series is not stored, so its
+                            // claim stays open and the reference is fetched again.
                             if (ortoDatas is null)
                             {
+                                failedCount++;
                                 continue;
                             }
 
-                            // Geoportal answers an image even outside its coverage, so a series with none is a
-                            // fetch in which every request failed. Stored, it read as data and its claim was
-                            // acknowledged, which is how 407 image-less series came to floor the acquisition
-                            // backlog (#81). Skipped, its claim stays open and the reference is fetched again.
+                            // Blank tiles are left out, so a series with none is an area the service answered no
+                            // imagery for. Stored, it read as data and its claim was acknowledged, which is how
+                            // 407 image-less series came to floor the acquisition backlog (#81). Skipped, its
+                            // claim stays open and the reference is fetched again.
                             if (!ortoDatas.Any())
                             {
                                 imagelessCount++;
@@ -142,6 +146,11 @@ namespace DiGi.GIS.WebAPI.Classes
                             {
                                 ortoDatasList_PostgreSQL.Add(ortoDatas_PostgreSQL);
                             }
+                        }
+
+                        if (failedCount != 0)
+                        {
+                            Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "{Type}: {Count}/{Total} references could not be fetched completely - left claimed and fetched again when their lease expires", nameof(OrtoDatasTask), failedCount, building2Ds_PostgreSQL.Count);
                         }
 
                         if (imagelessCount != 0)

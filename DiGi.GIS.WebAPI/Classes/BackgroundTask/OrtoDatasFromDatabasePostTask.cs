@@ -269,18 +269,28 @@ namespace DiGi.GIS.WebAPI.Classes
                                 continue;
                             }
 
+                            int skippedCount = 0;
+
                             List<GIS.Classes.OrtoDatas> ortoDatasList = [];
                             foreach (GIS.Classes.Building2D building2D in building2Ds)
                             {
                                 cancellationToken.ThrowIfCancellationRequested();
 
                                 GIS.Classes.OrtoDatas? ortoDatas = await GIS.Create.OrtoDatas(httpClient_Geoportal, building2D, ortoDatasBuilding2DOptions.Years, ortoDatasBuilding2DOptions.Offset, ortoDatasBuilding2DOptions.Width, ortoDatasBuilding2DOptions.Reduce, squared: true);
-                                if (ortoDatas is null)
+                                // Null when any year could not be fetched, empty when the service answered no imagery. Neither
+                                // is stored, so the claim stays open and the reference is fetched again.
+                                if (ortoDatas is null || !ortoDatas.Any())
                                 {
+                                    skippedCount++;
                                     continue;
                                 }
 
                                 ortoDatasList.Add(ortoDatas);
+                            }
+
+                            if (skippedCount != 0)
+                            {
+                                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "{Count}/{Total} buildings in county {CountyId} gave no complete imagery; they stay claimed and return to the queue when their lease expires", skippedCount, building2Ds.Count, countyId.Value);
                             }
 
                             if (ortoDatasList.Count > 0)
