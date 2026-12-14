@@ -340,6 +340,49 @@ A token to cancel the asynchronous operation\.
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Net\.Http\.HttpContent](https://learn.microsoft.com/en-us/dotnet/api/system.net.http.httpcontent 'System\.Net\.Http\.HttpContent')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 A task that represents the asynchronous operation\.
 
+<a name='DiGi.GIS.WebAPI.Create.OrtoAreaLabelCsvRows(DiGi.GIS.PostgreSQL.Classes.OrtoArea,System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabel_,System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.OrtoAreaObject_,System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.Building2D_)'></a>
+
+## Create\.OrtoAreaLabelCsvRows\(OrtoArea, IEnumerable\<OrtoAreaLabel\>, IEnumerable\<OrtoAreaObject\>, IEnumerable\<Building2D\>\) Method
+
+Builds the CSV rows of one test area's label export \- one row per label row, every interpreter's rows included, in the columns of [LabelCsvHeader](DiGi.GIS.WebAPI.Constants.md#DiGi.GIS.WebAPI.Constants.OrtoArea.LabelCsvHeader 'DiGi\.GIS\.WebAPI\.Constants\.OrtoArea\.LabelCsvHeader') \(header not included\)\.
+
+This is the server-side form of the Orto Data page's own export (DiGi.GIS.WebAPI.UI#84), column for column: a drawn object's row carries its polygon and sampled cell from [ortoAreaObjects](DiGi.GIS.WebAPI.md#DiGi.GIS.WebAPI.Create.OrtoAreaLabelCsvRows(DiGi.GIS.PostgreSQL.Classes.OrtoArea,System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabel_,System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.OrtoAreaObject_,System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.Building2D_).ortoAreaObjects 'DiGi\.GIS\.WebAPI\.Create\.OrtoAreaLabelCsvRows\(DiGi\.GIS\.PostgreSQL\.Classes\.OrtoArea, System\.Collections\.Generic\.IEnumerable\<DiGi\.GIS\.PostgreSQL\.Classes\.OrtoAreaLabel\>, System\.Collections\.Generic\.IEnumerable\<DiGi\.GIS\.PostgreSQL\.Classes\.OrtoAreaObject\>, System\.Collections\.Generic\.IEnumerable\<DiGi\.GIS\.PostgreSQL\.Classes\.Building2D\>\)\.ortoAreaObjects'); a footprint row carries the outline of the [building2Ds](DiGi.GIS.WebAPI.md#DiGi.GIS.WebAPI.Create.OrtoAreaLabelCsvRows(DiGi.GIS.PostgreSQL.Classes.OrtoArea,System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabel_,System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.OrtoAreaObject_,System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.Building2D_).building2Ds 'DiGi\.GIS\.WebAPI\.Create\.OrtoAreaLabelCsvRows\(DiGi\.GIS\.PostgreSQL\.Classes\.OrtoArea, System\.Collections\.Generic\.IEnumerable\<DiGi\.GIS\.PostgreSQL\.Classes\.OrtoAreaLabel\>, System\.Collections\.Generic\.IEnumerable\<DiGi\.GIS\.PostgreSQL\.Classes\.OrtoAreaObject\>, System\.Collections\.Generic\.IEnumerable\<DiGi\.GIS\.PostgreSQL\.Classes\.Building2D\>\)\.building2Ds') footprint with the same reference, and no cell. A row whose object or footprint is not found keeps its other columns with an empty `polygon_wkt`.
+
+Every number is written invariantly (shortest round-trip form), a date as the JSON wire writes it, and a cell holding a comma, a quote or a line break is quoted with its quotes doubled (RFC 4180), so the file reads the same under any culture.
+
+```csharp
+public static System.Collections.Generic.List<string> OrtoAreaLabelCsvRows(DiGi.GIS.PostgreSQL.Classes.OrtoArea? ortoArea, System.Collections.Generic.IEnumerable<DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabel>? ortoAreaLabels, System.Collections.Generic.IEnumerable<DiGi.GIS.PostgreSQL.Classes.OrtoAreaObject>? ortoAreaObjects, System.Collections.Generic.IEnumerable<DiGi.GIS.PostgreSQL.Classes.Building2D>? building2Ds);
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Create.OrtoAreaLabelCsvRows(DiGi.GIS.PostgreSQL.Classes.OrtoArea,System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabel_,System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.OrtoAreaObject_,System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.Building2D_).ortoArea'></a>
+
+`ortoArea` [DiGi\.GIS\.PostgreSQL\.Classes\.OrtoArea](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.postgresql.classes.ortoarea 'DiGi\.GIS\.PostgreSQL\.Classes\.OrtoArea')
+
+The test area the rows belong to; its key and bounding box fill the first two columns\.
+
+<a name='DiGi.GIS.WebAPI.Create.OrtoAreaLabelCsvRows(DiGi.GIS.PostgreSQL.Classes.OrtoArea,System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabel_,System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.OrtoAreaObject_,System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.Building2D_).ortoAreaLabels'></a>
+
+`ortoAreaLabels` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[DiGi\.GIS\.PostgreSQL\.Classes\.OrtoAreaLabel](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.postgresql.classes.ortoarealabel 'DiGi\.GIS\.PostgreSQL\.Classes\.OrtoAreaLabel')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The label rows of the area, all interpreters\.
+
+<a name='DiGi.GIS.WebAPI.Create.OrtoAreaLabelCsvRows(DiGi.GIS.PostgreSQL.Classes.OrtoArea,System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabel_,System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.OrtoAreaObject_,System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.Building2D_).ortoAreaObjects'></a>
+
+`ortoAreaObjects` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[DiGi\.GIS\.PostgreSQL\.Classes\.OrtoAreaObject](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.postgresql.classes.ortoareaobject 'DiGi\.GIS\.PostgreSQL\.Classes\.OrtoAreaObject')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The polygons drawn in the area, or null when none could be read\.
+
+<a name='DiGi.GIS.WebAPI.Create.OrtoAreaLabelCsvRows(DiGi.GIS.PostgreSQL.Classes.OrtoArea,System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabel_,System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.OrtoAreaObject_,System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.Building2D_).building2Ds'></a>
+
+`building2Ds` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[DiGi\.GIS\.PostgreSQL\.Classes\.Building2D](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.postgresql.classes.building2d 'DiGi\.GIS\.PostgreSQL\.Classes\.Building2D')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The stored footprints of the area's bounding box, or null when none could be read\.
+
+#### Returns
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
+The CSV rows in label order, without line ends; an empty list when the area is null or holds no label\.
+
 <a name='DiGi.GIS.WebAPI.Create.ReferenceFilterGroup(DiGi.PostgreSQL.Table.Classes.FilterGroup,System.Collections.Generic.IEnumerable_string_)'></a>
 
 ## Create\.ReferenceFilterGroup\(FilterGroup, IEnumerable\<string\>\) Method
@@ -3229,6 +3272,59 @@ The subdivision references to group\.
 #### Returns
 [System\.Collections\.Generic\.Dictionary&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2 'System\.Collections\.Generic\.Dictionary\`2')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2 'System\.Collections\.Generic\.Dictionary\`2')[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2 'System\.Collections\.Generic\.Dictionary\`2')  
 The subdivision identifiers keyed by county identifier; empty when there is nothing to group\.
+
+<a name='DiGi.GIS.WebAPI.Query.UserEmailAsync(DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.WebAPI.Interfaces.IAccessTokenValidator,string,string,System.Threading.CancellationToken)'></a>
+
+## Query\.UserEmailAsync\(SecurityKeyManager, TokenRevocationStore, IAccessTokenValidator, string, string, CancellationToken\) Method
+
+Resolves the caller of a route that accepts both credentials of a user: the one\-hour session token \([GetUserEmail\(SecurityKeyManager, TokenRevocationStore, string\)](DiGi.GIS.WebAPI.md#DiGi.GIS.WebAPI.Query.GetUserEmail(DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,string) 'DiGi\.GIS\.WebAPI\.Query\.GetUserEmail\(DiGi\.WebAPI\.Classes\.SecurityKeyManager, DiGi\.WebAPI\.Classes\.TokenRevocationStore, string\)')\) and, when the session token does not resolve, a personal access token issued for [scope](DiGi.GIS.WebAPI.md#DiGi.GIS.WebAPI.Query.UserEmailAsync(DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.WebAPI.Interfaces.IAccessTokenValidator,string,string,System.Threading.CancellationToken).scope 'DiGi\.GIS\.WebAPI\.Query\.UserEmailAsync\(DiGi\.WebAPI\.Classes\.SecurityKeyManager, DiGi\.WebAPI\.Classes\.TokenRevocationStore, DiGi\.WebAPI\.Interfaces\.IAccessTokenValidator, string, string, System\.Threading\.CancellationToken\)\.scope')\.
+
+Only a route that calls this method accepts a personal access token; every other route keeps [GetUserEmail\(SecurityKeyManager, TokenRevocationStore, string\)](DiGi.GIS.WebAPI.md#DiGi.GIS.WebAPI.Query.GetUserEmail(DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,string) 'DiGi\.GIS\.WebAPI\.Query\.GetUserEmail\(DiGi\.WebAPI\.Classes\.SecurityKeyManager, DiGi\.WebAPI\.Classes\.TokenRevocationStore, string\)') and refuses one. Denies by default: a host without the user extension passes a null [accessTokenValidator](DiGi.GIS.WebAPI.md#DiGi.GIS.WebAPI.Query.UserEmailAsync(DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.WebAPI.Interfaces.IAccessTokenValidator,string,string,System.Threading.CancellationToken).accessTokenValidator 'DiGi\.GIS\.WebAPI\.Query\.UserEmailAsync\(DiGi\.WebAPI\.Classes\.SecurityKeyManager, DiGi\.WebAPI\.Classes\.TokenRevocationStore, DiGi\.WebAPI\.Interfaces\.IAccessTokenValidator, string, string, System\.Threading\.CancellationToken\)\.accessTokenValidator'), and an unknown, revoked, expired or other-scope token resolves to null, which the caller maps to 401.
+
+```csharp
+public static System.Threading.Tasks.Task<string?> UserEmailAsync(DiGi.WebAPI.Classes.SecurityKeyManager? securityKeyManager, DiGi.WebAPI.Classes.TokenRevocationStore? tokenRevocationStore, DiGi.WebAPI.Interfaces.IAccessTokenValidator? accessTokenValidator, string? authorizationHeader, string scope, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Query.UserEmailAsync(DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.WebAPI.Interfaces.IAccessTokenValidator,string,string,System.Threading.CancellationToken).securityKeyManager'></a>
+
+`securityKeyManager` [DiGi\.WebAPI\.Classes\.SecurityKeyManager](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.classes.securitykeymanager 'DiGi\.WebAPI\.Classes\.SecurityKeyManager')
+
+The user extension's security key manager; `null` on a GIS\-only host\.
+
+<a name='DiGi.GIS.WebAPI.Query.UserEmailAsync(DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.WebAPI.Interfaces.IAccessTokenValidator,string,string,System.Threading.CancellationToken).tokenRevocationStore'></a>
+
+`tokenRevocationStore` [DiGi\.WebAPI\.Classes\.TokenRevocationStore](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.classes.tokenrevocationstore 'DiGi\.WebAPI\.Classes\.TokenRevocationStore')
+
+The user extension's token revocation store; `null` on a GIS\-only host\.
+
+<a name='DiGi.GIS.WebAPI.Query.UserEmailAsync(DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.WebAPI.Interfaces.IAccessTokenValidator,string,string,System.Threading.CancellationToken).accessTokenValidator'></a>
+
+`accessTokenValidator` [DiGi\.WebAPI\.Interfaces\.IAccessTokenValidator](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.interfaces.iaccesstokenvalidator 'DiGi\.WebAPI\.Interfaces\.IAccessTokenValidator')
+
+The user extension's personal access token validator; `null` on a GIS\-only host\.
+
+<a name='DiGi.GIS.WebAPI.Query.UserEmailAsync(DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.WebAPI.Interfaces.IAccessTokenValidator,string,string,System.Threading.CancellationToken).authorizationHeader'></a>
+
+`authorizationHeader` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The value of the request's `Authorization` header, or `null`\.
+
+<a name='DiGi.GIS.WebAPI.Query.UserEmailAsync(DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.WebAPI.Interfaces.IAccessTokenValidator,string,string,System.Threading.CancellationToken).scope'></a>
+
+`scope` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The scope the route requires of a personal access token, one of [DiGi\.WebAPI\.Constants\.AccessTokenScope](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.constants.accesstokenscope 'DiGi\.WebAPI\.Constants\.AccessTokenScope')\.
+
+<a name='DiGi.GIS.WebAPI.Query.UserEmailAsync(DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.WebAPI.Interfaces.IAccessTokenValidator,string,string,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the lookup\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The caller's email, or `null` on every denial path\.
 
 <a name='DiGi.GIS.WebAPI.Query.YearBuiltDataCountAsync(thisDiGi.GIS.WebAPI.Classes.GISWebAPIManager,int,bool,bool,int,DiGi.WebAPI.Classes.PostOptions,System.Threading.CancellationToken)'></a>
 

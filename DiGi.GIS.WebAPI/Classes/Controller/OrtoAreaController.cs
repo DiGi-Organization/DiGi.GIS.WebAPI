@@ -66,6 +66,7 @@ namespace DiGi.GIS.WebAPI.Classes
         private readonly OrtoSheetPostgreSQLConverter ortoSheetPostgreSQLConverter;
         private readonly DiGi.WebAPI.Classes.SecurityKeyManager? securityKeyManager;
         private readonly DiGi.WebAPI.Classes.TokenRevocationStore? tokenRevocationStore;
+        private readonly DiGi.WebAPI.Interfaces.IAccessTokenValidator? accessTokenValidator;
 
         static OrtoAreaController()
         {
@@ -92,6 +93,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="securityKeyManager">The user extension&apos;s security key manager; <c>null</c> when the user extension is not loaded, in which case every user-token check denies.</param>
         /// <param name="tokenRevocationStore">The user extension&apos;s token revocation store; <c>null</c> when the user extension is not loaded, in which case every user-token check denies.</param>
         /// <param name="openBuildingPostgreSQLConverter">The converter reading the open building footprint tables for <c>validationsummary</c>; <c>null</c> when not registered, in which case a request naming datasets answers 400.</param>
+        /// <param name="accessTokenValidator">The user extension&apos;s personal access token validator, accepted by <c>areas</c> and <c>labelsexport</c> only (<see cref="DiGi.WebAPI.Constants.AccessTokenScope.OrtoAreaRead"/>); <c>null</c> when the user extension is not loaded, in which case those routes accept the session token alone.</param>
         public OrtoAreaController(
             GISWebAPIConfigurationFileWatcher GISWebAPIConfigurationFileWatcher,
             Building2DPostgreSQLConverter building2DPostgreSQLConverter,
@@ -102,7 +104,8 @@ namespace DiGi.GIS.WebAPI.Classes
             OrtoSheetPostgreSQLConverter ortoSheetPostgreSQLConverter,
             DiGi.WebAPI.Classes.SecurityKeyManager? securityKeyManager = null,
             DiGi.WebAPI.Classes.TokenRevocationStore? tokenRevocationStore = null,
-            OpenBuildingPostgreSQLConverter? openBuildingPostgreSQLConverter = null)
+            OpenBuildingPostgreSQLConverter? openBuildingPostgreSQLConverter = null,
+            DiGi.WebAPI.Interfaces.IAccessTokenValidator? accessTokenValidator = null)
         {
             this.GISWebAPIConfigurationFileWatcher = GISWebAPIConfigurationFileWatcher;
             this.building2DPostgreSQLConverter = building2DPostgreSQLConverter;
@@ -114,6 +117,7 @@ namespace DiGi.GIS.WebAPI.Classes
             this.securityKeyManager = securityKeyManager;
             this.tokenRevocationStore = tokenRevocationStore;
             this.openBuildingPostgreSQLConverter = openBuildingPostgreSQLConverter;
+            this.accessTokenValidator = accessTokenValidator;
         }
 
         /// <summary>
@@ -820,6 +824,181 @@ namespace DiGi.GIS.WebAPI.Classes
             Serilog.Modify.Log("LabelsByBoundingBox answered {Count} label row(s) for area {AreaKey}", ortoAreaLabels.Count, areaKey);
 
             return Ok(ortoAreaLabels);
+        }
+
+        /// <summary>
+        /// Lists every initialized test area, ordered by its invariant location key: the key, the bounding box, the name and stratum, and the sampled cells.
+        /// <para>Accepts the session token or a personal access token of scope <see cref="DiGi.WebAPI.Constants.AccessTokenScope.OrtoAreaRead"/> (<see cref="Query.UserEmailAsync"/>).</para>
+        /// <para>The entry point for a caller that does not know the areas yet - a script or an AI model reading the label export (<c>labelsexport</c>): the bounding box of each area is what every other route of this controller is addressed by.</para>
+        /// </summary>
+        /// <param name="cancellationToken">The <see cref="CancellationToken"/> to observe for cancellation requests.</param>
+        /// <returns>A task that represents the asynchronous operation. 200 with the areas (an empty list when none was initialized), 401 without a valid user token, 503 on a transient database failure, or 500 when the read failed.</returns>
+        [HttpGet("areas", Name = $"{nameof(OrtoAreaController)}_{nameof(AreasAsync)}")]
+        [ApiExplorerSettings(IgnoreApi = false)]
+        [ProducesResponseType(typeof(List<OrtoArea>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> AreasAsync(CancellationToken cancellationToken = default)
+        {
+            Serilog.Modify.Log("{Type}:{Name} started", nameof(OrtoAreaController), nameof(AreasAsync));
+
+            string? email = await Query.UserEmailAsync(securityKeyManager, tokenRevocationStore, accessTokenValidator, HttpContext.Request.Headers.Authorization, DiGi.WebAPI.Constants.AccessTokenScope.OrtoAreaRead, cancellationToken);
+            if (email is null)
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "Areas rejected: no valid user token");
+                return Unauthorized();
+            }
+
+            List<OrtoArea>? ortoAreas;
+            try
+            {
+                ortoAreas = await ortoAreaPostgreSQLConverter.GetOrtoAreasAsync(cancellationToken: cancellationToken);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (NpgsqlException exception) when (exception.IsTransient)
+            {
+                Serilog.Modify.Log(exception, "{Type}:{Name} failed (transient database failure)", nameof(OrtoAreaController), nameof(AreasAsync));
+                HttpContext.Response.Headers["Retry-After"] = "30";
+                return StatusCode(503, "Database temporarily unavailable; retry shortly");
+            }
+            catch (Exception exception)
+            {
+                Serilog.Modify.Log(exception, "{Type}:{Name} failed", nameof(OrtoAreaController), nameof(AreasAsync));
+                return StatusCode(500, "Internal server error during area list read");
+            }
+
+            if (ortoAreas is null)
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "Areas: the area list could not be read");
+                return StatusCode(500, "Internal server error during area list read");
+            }
+
+            Serilog.Modify.Log("Areas answered {Count} area(s)", ortoAreas.Count);
+
+            return Content(Core.Convert.ToSystem_String(ortoAreas) ?? "[]", "application/json");
+        }
+
+        /// <summary>
+        /// Exports the label rows of one test area, or of every test area, as one CSV file - the same columns as the Orto Data page's export (<see cref="Constants.OrtoArea.LabelCsvHeader"/>), every interpreter's rows included.
+        /// <para>Accepts the session token or a personal access token of scope <see cref="DiGi.WebAPI.Constants.AccessTokenScope.OrtoAreaRead"/> (<see cref="Query.UserEmailAsync"/>), so a script or an AI model can read the export as its owner without the one-hour session.</para>
+        /// <para>With the four corners the export holds the area of that bounding box, which must already exist (400 otherwise, as for <c>labelsbyboundingbox</c>); with none it holds every initialized area in key order, so one request replaces downloading a file per area. Giving only some of the corners is refused with 400 rather than read as "all areas".</para>
+        /// <para>A drawn object's row carries its polygon and sampled cell, a footprint row the outline of the <c>building_2d</c> footprint with the same reference, read over the area's bounding box (<see cref="Create.OrtoAreaLabelCsvRows"/>). An area with no label contributes no row; the header is always written.</para>
+        /// </summary>
+        /// <param name="x_1">The easting of the first corner of the bounding box, in EPSG:2180 metres; omit all four corners to export every area.</param>
+        /// <param name="y_1">The northing of the first corner of the bounding box, in EPSG:2180 metres.</param>
+        /// <param name="x_2">The easting of the second corner of the bounding box, in EPSG:2180 metres.</param>
+        /// <param name="y_2">The northing of the second corner of the bounding box, in EPSG:2180 metres.</param>
+        /// <param name="cancellationToken">The <see cref="CancellationToken"/> to observe for cancellation requests.</param>
+        /// <returns>A task that represents the asynchronous operation. 200 with the CSV file (<c>text/csv</c>, UTF-8), 401 without a valid user token, 400 for an incomplete or invalid bounding box or an uninitialized area, 503 on a transient database failure, or 500 when the read failed.</returns>
+        [HttpGet("labelsexport", Name = $"{nameof(OrtoAreaController)}_{nameof(LabelsExportAsync)}")]
+        [ApiExplorerSettings(IgnoreApi = false)]
+        [ProducesResponseType(typeof(string), StatusCodes.Status200OK, "text/csv")]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> LabelsExportAsync([FromQuery(Name = "x_1")] double? x_1, [FromQuery(Name = "y_1")] double? y_1, [FromQuery(Name = "x_2")] double? x_2, [FromQuery(Name = "y_2")] double? y_2, CancellationToken cancellationToken = default)
+        {
+            Serilog.Modify.Log("{Type}:{Name} started", nameof(OrtoAreaController), nameof(LabelsExportAsync));
+
+            string? email = await Query.UserEmailAsync(securityKeyManager, tokenRevocationStore, accessTokenValidator, HttpContext.Request.Headers.Authorization, DiGi.WebAPI.Constants.AccessTokenScope.OrtoAreaRead, cancellationToken);
+            if (email is null)
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "LabelsExport rejected: no valid user token");
+                return Unauthorized();
+            }
+
+            // Nullable bindings on purpose: all four corners name one area, none names every area, and anything in between is refused.
+            bool hasNoCorner = !x_1.HasValue && !y_1.HasValue && !x_2.HasValue && !y_2.HasValue;
+
+            string? areaKey = null;
+            if (!hasNoCorner)
+            {
+                BoundingBox2D? boundingBox2D = Create.BoundingBox2D(x_1, y_1, x_2, y_2);
+                areaKey = boundingBox2D?.OrtoLocationKey();
+                if (string.IsNullOrWhiteSpace(areaKey))
+                {
+                    Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "LabelsExport rejected: bounding box is incomplete, not finite, not ordered, or exceeds the maximum area side");
+                    return BadRequest("Give all four corners (or none, for every area); the bounding box must be finite, ordered (min <= max) and no side longer than the maximum area side.");
+                }
+            }
+
+            StringBuilder stringBuilder = new();
+            stringBuilder.Append(Constants.OrtoArea.LabelCsvHeader).Append("\r\n");
+
+            int areaCount = 0;
+            int rowCount = 0;
+            try
+            {
+                List<OrtoArea> ortoAreas = [];
+                if (areaKey is null)
+                {
+                    List<OrtoArea>? ortoAreas_All = await ortoAreaPostgreSQLConverter.GetOrtoAreasAsync(cancellationToken: cancellationToken);
+                    if (ortoAreas_All is null)
+                    {
+                        Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "LabelsExport: the area list could not be read");
+                        return StatusCode(500, "Internal server error during label export");
+                    }
+
+                    ortoAreas.AddRange(ortoAreas_All);
+                }
+                else
+                {
+                    OrtoArea? ortoArea = await ortoAreaPostgreSQLConverter.GetOrtoAreaAsync(areaKey, cancellationToken: cancellationToken);
+                    if (ortoArea is null)
+                    {
+                        Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "LabelsExport rejected: area {AreaKey} is not initialized", areaKey);
+                        return BadRequest("The area does not exist yet; call areabyboundingbox to initialize it first.");
+                    }
+
+                    ortoAreas.Add(ortoArea);
+                }
+
+                foreach (OrtoArea ortoArea in ortoAreas)
+                {
+                    List<OrtoAreaLabel>? ortoAreaLabels = await ortoAreaLabelPostgreSQLConverter.GetOrtoAreaLabelsAsync(ortoArea.AreaKey, cancellationToken: cancellationToken);
+                    if (ortoAreaLabels is null || ortoAreaLabels.Count == 0)
+                    {
+                        continue;
+                    }
+
+                    List<OrtoAreaObject>? ortoAreaObjects = await ortoAreaObjectPostgreSQLConverter.GetOrtoAreaObjectsAsync(ortoArea.AreaKey, cancellationToken: cancellationToken);
+                    List<Building2D>? building2Ds = ortoArea.BoundingBox2D is null ? null : await building2DPostgreSQLConverter.GetBuilding2DsByBoundingBox2DAsync(ortoArea.BoundingBox2D, cancellationToken: cancellationToken);
+
+                    foreach (string row in Create.OrtoAreaLabelCsvRows(ortoArea, ortoAreaLabels, ortoAreaObjects, building2Ds))
+                    {
+                        stringBuilder.Append(row).Append("\r\n");
+                        rowCount++;
+                    }
+
+                    areaCount++;
+                }
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (NpgsqlException exception) when (exception.IsTransient)
+            {
+                Serilog.Modify.Log(exception, "{Type}:{Name} failed (transient database failure)", nameof(OrtoAreaController), nameof(LabelsExportAsync));
+                HttpContext.Response.Headers["Retry-After"] = "30";
+                return StatusCode(503, "Database temporarily unavailable; retry shortly");
+            }
+            catch (Exception exception)
+            {
+                Serilog.Modify.Log(exception, "{Type}:{Name} failed", nameof(OrtoAreaController), nameof(LabelsExportAsync));
+                return StatusCode(500, "Internal server error during label export");
+            }
+
+            Serilog.Modify.Log("LabelsExport answered {RowCount} row(s) from {AreaCount} area(s) for {Scope}", rowCount, areaCount, areaKey ?? "every area");
+
+            string fileName = areaKey is null ? "orto-areas.csv" : $"orto-area-{System.Text.RegularExpressions.Regex.Replace(areaKey, @"[^\w.-]+", "_")}.csv";
+
+            return File(Encoding.UTF8.GetBytes(stringBuilder.ToString()), Constants.OrtoArea.LabelCsvContentType, fileName);
         }
 
         /// <summary>

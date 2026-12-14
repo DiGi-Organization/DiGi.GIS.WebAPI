@@ -9015,76 +9015,82 @@ public class OrtoAreaController : DiGi.WebAPI.Classes.WebAPIController
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [Microsoft\.AspNetCore\.Mvc\.ControllerBase](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.controllerbase 'Microsoft\.AspNetCore\.Mvc\.ControllerBase') → [DiGi\.WebAPI\.Classes\.WebAPIController](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.classes.webapicontroller 'DiGi\.WebAPI\.Classes\.WebAPIController') → OrtoAreaController
 ### Constructors
 
-<a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.OrtoAreaController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher,DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaImagePostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabelPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaObjectPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter)'></a>
+<a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.OrtoAreaController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher,DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaImagePostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabelPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaObjectPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter,DiGi.WebAPI.Interfaces.IAccessTokenValidator)'></a>
 
-## OrtoAreaController\(GISWebAPIConfigurationFileWatcher, Building2DPostgreSQLConverter, OrtoAreaImagePostgreSQLConverter, OrtoAreaLabelPostgreSQLConverter, OrtoAreaObjectPostgreSQLConverter, OrtoAreaPostgreSQLConverter, OrtoSheetPostgreSQLConverter, SecurityKeyManager, TokenRevocationStore, OpenBuildingPostgreSQLConverter\) Constructor
+## OrtoAreaController\(GISWebAPIConfigurationFileWatcher, Building2DPostgreSQLConverter, OrtoAreaImagePostgreSQLConverter, OrtoAreaLabelPostgreSQLConverter, OrtoAreaObjectPostgreSQLConverter, OrtoAreaPostgreSQLConverter, OrtoSheetPostgreSQLConverter, SecurityKeyManager, TokenRevocationStore, OpenBuildingPostgreSQLConverter, IAccessTokenValidator\) Constructor
 
 Initializes a new instance of the [OrtoAreaController](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.OrtoAreaController 'DiGi\.GIS\.WebAPI\.Classes\.OrtoAreaController') class\.
 
 ```csharp
-public OrtoAreaController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher GISWebAPIConfigurationFileWatcher, DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter building2DPostgreSQLConverter, DiGi.GIS.PostgreSQL.Classes.OrtoAreaImagePostgreSQLConverter ortoAreaImagePostgreSQLConverter, DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabelPostgreSQLConverter ortoAreaLabelPostgreSQLConverter, DiGi.GIS.PostgreSQL.Classes.OrtoAreaObjectPostgreSQLConverter ortoAreaObjectPostgreSQLConverter, DiGi.GIS.PostgreSQL.Classes.OrtoAreaPostgreSQLConverter ortoAreaPostgreSQLConverter, DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter ortoSheetPostgreSQLConverter, DiGi.WebAPI.Classes.SecurityKeyManager? securityKeyManager=null, DiGi.WebAPI.Classes.TokenRevocationStore? tokenRevocationStore=null, DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter? openBuildingPostgreSQLConverter=null);
+public OrtoAreaController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher GISWebAPIConfigurationFileWatcher, DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter building2DPostgreSQLConverter, DiGi.GIS.PostgreSQL.Classes.OrtoAreaImagePostgreSQLConverter ortoAreaImagePostgreSQLConverter, DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabelPostgreSQLConverter ortoAreaLabelPostgreSQLConverter, DiGi.GIS.PostgreSQL.Classes.OrtoAreaObjectPostgreSQLConverter ortoAreaObjectPostgreSQLConverter, DiGi.GIS.PostgreSQL.Classes.OrtoAreaPostgreSQLConverter ortoAreaPostgreSQLConverter, DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter ortoSheetPostgreSQLConverter, DiGi.WebAPI.Classes.SecurityKeyManager? securityKeyManager=null, DiGi.WebAPI.Classes.TokenRevocationStore? tokenRevocationStore=null, DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter? openBuildingPostgreSQLConverter=null, DiGi.WebAPI.Interfaces.IAccessTokenValidator? accessTokenValidator=null);
 ```
 #### Parameters
 
-<a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.OrtoAreaController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher,DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaImagePostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabelPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaObjectPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter).GISWebAPIConfigurationFileWatcher'></a>
+<a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.OrtoAreaController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher,DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaImagePostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabelPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaObjectPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter,DiGi.WebAPI.Interfaces.IAccessTokenValidator).GISWebAPIConfigurationFileWatcher'></a>
 
 `GISWebAPIConfigurationFileWatcher` [GISWebAPIConfigurationFileWatcher](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher 'DiGi\.GIS\.WebAPI\.Classes\.GISWebAPIConfigurationFileWatcher')
 
 The configuration file watcher for the GIS PostgreSQL Web API, holding the [AllowUpdateOrtoAreaLabel](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher.AllowUpdateOrtoAreaLabel 'DiGi\.GIS\.WebAPI\.Classes\.GISWebAPIConfigurationFileWatcher\.AllowUpdateOrtoAreaLabel') gate of the label write\.
 
-<a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.OrtoAreaController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher,DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaImagePostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabelPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaObjectPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter).building2DPostgreSQLConverter'></a>
+<a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.OrtoAreaController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher,DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaImagePostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabelPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaObjectPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter,DiGi.WebAPI.Interfaces.IAccessTokenValidator).building2DPostgreSQLConverter'></a>
 
 `building2DPostgreSQLConverter` [DiGi\.GIS\.PostgreSQL\.Classes\.Building2DPostgreSQLConverter](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.postgresql.classes.building2dpostgresqlconverter 'DiGi\.GIS\.PostgreSQL\.Classes\.Building2DPostgreSQLConverter')
 
 The converter for Building2D objects, used to resolve the footprint box a label's observation dates are read against \(Main database\)\.
 
-<a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.OrtoAreaController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher,DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaImagePostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabelPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaObjectPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter).ortoAreaImagePostgreSQLConverter'></a>
+<a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.OrtoAreaController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher,DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaImagePostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabelPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaObjectPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter,DiGi.WebAPI.Interfaces.IAccessTokenValidator).ortoAreaImagePostgreSQLConverter'></a>
 
 `ortoAreaImagePostgreSQLConverter` [DiGi\.GIS\.PostgreSQL\.Classes\.OrtoAreaImagePostgreSQLConverter](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.postgresql.classes.ortoareaimagepostgresqlconverter 'DiGi\.GIS\.PostgreSQL\.Classes\.OrtoAreaImagePostgreSQLConverter')
 
 The converter for the materialised area imagery of one epoch \(Storage database\)\.
 
-<a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.OrtoAreaController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher,DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaImagePostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabelPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaObjectPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter).ortoAreaLabelPostgreSQLConverter'></a>
+<a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.OrtoAreaController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher,DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaImagePostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabelPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaObjectPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter,DiGi.WebAPI.Interfaces.IAccessTokenValidator).ortoAreaLabelPostgreSQLConverter'></a>
 
 `ortoAreaLabelPostgreSQLConverter` [DiGi\.GIS\.PostgreSQL\.Classes\.OrtoAreaLabelPostgreSQLConverter](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.postgresql.classes.ortoarealabelpostgresqlconverter 'DiGi\.GIS\.PostgreSQL\.Classes\.OrtoAreaLabelPostgreSQLConverter')
 
 The converter for the interpretation label rows of an area \(Main database\)\.
 
-<a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.OrtoAreaController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher,DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaImagePostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabelPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaObjectPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter).ortoAreaObjectPostgreSQLConverter'></a>
+<a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.OrtoAreaController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher,DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaImagePostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabelPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaObjectPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter,DiGi.WebAPI.Interfaces.IAccessTokenValidator).ortoAreaObjectPostgreSQLConverter'></a>
 
 `ortoAreaObjectPostgreSQLConverter` [DiGi\.GIS\.PostgreSQL\.Classes\.OrtoAreaObjectPostgreSQLConverter](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.postgresql.classes.ortoareaobjectpostgresqlconverter 'DiGi\.GIS\.PostgreSQL\.Classes\.OrtoAreaObjectPostgreSQLConverter')
 
 The converter for the drawn polygon rows of an area \(Main database\)\.
 
-<a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.OrtoAreaController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher,DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaImagePostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabelPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaObjectPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter).ortoAreaPostgreSQLConverter'></a>
+<a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.OrtoAreaController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher,DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaImagePostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabelPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaObjectPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter,DiGi.WebAPI.Interfaces.IAccessTokenValidator).ortoAreaPostgreSQLConverter'></a>
 
 `ortoAreaPostgreSQLConverter` [DiGi\.GIS\.PostgreSQL\.Classes\.OrtoAreaPostgreSQLConverter](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.postgresql.classes.ortoareapostgresqlconverter 'DiGi\.GIS\.PostgreSQL\.Classes\.OrtoAreaPostgreSQLConverter')
 
 The converter for the test\-area registry with its sampled cells \(Main database\)\.
 
-<a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.OrtoAreaController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher,DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaImagePostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabelPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaObjectPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter).ortoSheetPostgreSQLConverter'></a>
+<a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.OrtoAreaController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher,DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaImagePostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabelPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaObjectPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter,DiGi.WebAPI.Interfaces.IAccessTokenValidator).ortoSheetPostgreSQLConverter'></a>
 
 `ortoSheetPostgreSQLConverter` [DiGi\.GIS\.PostgreSQL\.Classes\.OrtoSheetPostgreSQLConverter](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.postgresql.classes.ortosheetpostgresqlconverter 'DiGi\.GIS\.PostgreSQL\.Classes\.OrtoSheetPostgreSQLConverter')
 
 The converter for the orthophoto sheet index, used for the epoch list and the observation dates \(Storage database\)\.
 
-<a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.OrtoAreaController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher,DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaImagePostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabelPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaObjectPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter).securityKeyManager'></a>
+<a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.OrtoAreaController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher,DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaImagePostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabelPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaObjectPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter,DiGi.WebAPI.Interfaces.IAccessTokenValidator).securityKeyManager'></a>
 
 `securityKeyManager` [DiGi\.WebAPI\.Classes\.SecurityKeyManager](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.classes.securitykeymanager 'DiGi\.WebAPI\.Classes\.SecurityKeyManager')
 
 The user extension's security key manager; `null` when the user extension is not loaded, in which case every user\-token check denies\.
 
-<a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.OrtoAreaController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher,DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaImagePostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabelPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaObjectPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter).tokenRevocationStore'></a>
+<a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.OrtoAreaController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher,DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaImagePostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabelPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaObjectPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter,DiGi.WebAPI.Interfaces.IAccessTokenValidator).tokenRevocationStore'></a>
 
 `tokenRevocationStore` [DiGi\.WebAPI\.Classes\.TokenRevocationStore](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.classes.tokenrevocationstore 'DiGi\.WebAPI\.Classes\.TokenRevocationStore')
 
 The user extension's token revocation store; `null` when the user extension is not loaded, in which case every user\-token check denies\.
 
-<a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.OrtoAreaController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher,DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaImagePostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabelPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaObjectPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter).openBuildingPostgreSQLConverter'></a>
+<a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.OrtoAreaController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher,DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaImagePostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabelPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaObjectPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter,DiGi.WebAPI.Interfaces.IAccessTokenValidator).openBuildingPostgreSQLConverter'></a>
 
 `openBuildingPostgreSQLConverter` [DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingPostgreSQLConverter](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.postgresql.classes.openbuildingpostgresqlconverter 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingPostgreSQLConverter')
 
 The converter reading the open building footprint tables for `validationsummary`; `null` when not registered, in which case a request naming datasets answers 400\.
+
+<a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.OrtoAreaController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher,DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaImagePostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabelPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaObjectPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter,DiGi.WebAPI.Interfaces.IAccessTokenValidator).accessTokenValidator'></a>
+
+`accessTokenValidator` [DiGi\.WebAPI\.Interfaces\.IAccessTokenValidator](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.interfaces.iaccesstokenvalidator 'DiGi\.WebAPI\.Interfaces\.IAccessTokenValidator')
+
+The user extension's personal access token validator, accepted by `areas` and `labelsexport` only \([DiGi\.WebAPI\.Constants\.AccessTokenScope\.OrtoAreaRead](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.constants.accesstokenscope.ortoarearead 'DiGi\.WebAPI\.Constants\.AccessTokenScope\.OrtoAreaRead')\); `null` when the user extension is not loaded, in which case those routes accept the session token alone\.
 ### Fields
 
 <a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.imageStatus_FetchError'></a>
@@ -9173,6 +9179,31 @@ The [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dot
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 A task that represents the asynchronous operation\. 200 with an [OrtoAreaItems](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.OrtoAreaItems 'DiGi\.GIS\.WebAPI\.Classes\.OrtoAreaItems') composite, 401 without a valid user token, 400 for an invalid bounding box, 503 on a transient database failure, or 500 when the create or read failed\.
+
+<a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.AreasAsync(System.Threading.CancellationToken)'></a>
+
+## OrtoAreaController\.AreasAsync\(CancellationToken\) Method
+
+Lists every initialized test area, ordered by its invariant location key: the key, the bounding box, the name and stratum, and the sampled cells\.
+
+Accepts the session token or a personal access token of scope [DiGi\.WebAPI\.Constants\.AccessTokenScope\.OrtoAreaRead](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.constants.accesstokenscope.ortoarearead 'DiGi\.WebAPI\.Constants\.AccessTokenScope\.OrtoAreaRead') ([UserEmailAsync\(SecurityKeyManager, TokenRevocationStore, IAccessTokenValidator, string, string, CancellationToken\)](DiGi.GIS.WebAPI.md#DiGi.GIS.WebAPI.Query.UserEmailAsync(DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.WebAPI.Interfaces.IAccessTokenValidator,string,string,System.Threading.CancellationToken) 'DiGi\.GIS\.WebAPI\.Query\.UserEmailAsync\(DiGi\.WebAPI\.Classes\.SecurityKeyManager, DiGi\.WebAPI\.Classes\.TokenRevocationStore, DiGi\.WebAPI\.Interfaces\.IAccessTokenValidator, string, string, System\.Threading\.CancellationToken\)')).
+
+The entry point for a caller that does not know the areas yet - a script or an AI model reading the label export (`labelsexport`): the bounding box of each area is what every other route of this controller is addressed by.
+
+```csharp
+public System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> AreasAsync(System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.AreasAsync(System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken') to observe for cancellation requests\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+A task that represents the asynchronous operation\. 200 with the areas \(an empty list when none was initialized\), 401 without a valid user token, 503 on a transient database failure, or 500 when the read failed\.
 
 <a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.AvailableYearsByBoundingBoxAsync(double,double,double,double,System.Threading.CancellationToken)'></a>
 
@@ -9374,6 +9405,57 @@ The [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dot
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 A task that represents the asynchronous operation\. 200 with the label rows \(an empty list when none were filed\), 401 without a valid user token, 400 for an invalid bounding box or an uninitialized area, 503 on a transient database failure, or 500 when the read failed\.
+
+<a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.LabelsExportAsync(System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Threading.CancellationToken)'></a>
+
+## OrtoAreaController\.LabelsExportAsync\(Nullable\<double\>, Nullable\<double\>, Nullable\<double\>, Nullable\<double\>, CancellationToken\) Method
+
+Exports the label rows of one test area, or of every test area, as one CSV file \- the same columns as the Orto Data page's export \([LabelCsvHeader](DiGi.GIS.WebAPI.Constants.md#DiGi.GIS.WebAPI.Constants.OrtoArea.LabelCsvHeader 'DiGi\.GIS\.WebAPI\.Constants\.OrtoArea\.LabelCsvHeader')\), every interpreter's rows included\.
+
+Accepts the session token or a personal access token of scope [DiGi\.WebAPI\.Constants\.AccessTokenScope\.OrtoAreaRead](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.constants.accesstokenscope.ortoarearead 'DiGi\.WebAPI\.Constants\.AccessTokenScope\.OrtoAreaRead') ([UserEmailAsync\(SecurityKeyManager, TokenRevocationStore, IAccessTokenValidator, string, string, CancellationToken\)](DiGi.GIS.WebAPI.md#DiGi.GIS.WebAPI.Query.UserEmailAsync(DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.WebAPI.Interfaces.IAccessTokenValidator,string,string,System.Threading.CancellationToken) 'DiGi\.GIS\.WebAPI\.Query\.UserEmailAsync\(DiGi\.WebAPI\.Classes\.SecurityKeyManager, DiGi\.WebAPI\.Classes\.TokenRevocationStore, DiGi\.WebAPI\.Interfaces\.IAccessTokenValidator, string, string, System\.Threading\.CancellationToken\)')), so a script or an AI model can read the export as its owner without the one-hour session.
+
+With the four corners the export holds the area of that bounding box, which must already exist (400 otherwise, as for `labelsbyboundingbox`); with none it holds every initialized area in key order, so one request replaces downloading a file per area. Giving only some of the corners is refused with 400 rather than read as "all areas".
+
+A drawn object's row carries its polygon and sampled cell, a footprint row the outline of the `building_2d` footprint with the same reference, read over the area's bounding box ([OrtoAreaLabelCsvRows\(OrtoArea, IEnumerable&lt;OrtoAreaLabel&gt;, IEnumerable&lt;OrtoAreaObject&gt;, IEnumerable&lt;Building2D&gt;\)](DiGi.GIS.WebAPI.md#DiGi.GIS.WebAPI.Create.OrtoAreaLabelCsvRows(DiGi.GIS.PostgreSQL.Classes.OrtoArea,System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabel_,System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.OrtoAreaObject_,System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.Building2D_) 'DiGi\.GIS\.WebAPI\.Create\.OrtoAreaLabelCsvRows\(DiGi\.GIS\.PostgreSQL\.Classes\.OrtoArea, System\.Collections\.Generic\.IEnumerable\<DiGi\.GIS\.PostgreSQL\.Classes\.OrtoAreaLabel\>, System\.Collections\.Generic\.IEnumerable\<DiGi\.GIS\.PostgreSQL\.Classes\.OrtoAreaObject\>, System\.Collections\.Generic\.IEnumerable\<DiGi\.GIS\.PostgreSQL\.Classes\.Building2D\>\)')). An area with no label contributes no row; the header is always written.
+
+```csharp
+public System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> LabelsExportAsync(System.Nullable<double> x_1, System.Nullable<double> y_1, System.Nullable<double> x_2, System.Nullable<double> y_2, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.LabelsExportAsync(System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Threading.CancellationToken).x_1'></a>
+
+`x_1` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The easting of the first corner of the bounding box, in EPSG:2180 metres; omit all four corners to export every area\.
+
+<a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.LabelsExportAsync(System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Threading.CancellationToken).y_1'></a>
+
+`y_1` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The northing of the first corner of the bounding box, in EPSG:2180 metres\.
+
+<a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.LabelsExportAsync(System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Threading.CancellationToken).x_2'></a>
+
+`x_2` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The easting of the second corner of the bounding box, in EPSG:2180 metres\.
+
+<a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.LabelsExportAsync(System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Threading.CancellationToken).y_2'></a>
+
+`y_2` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The northing of the second corner of the bounding box, in EPSG:2180 metres\.
+
+<a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.LabelsExportAsync(System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken') to observe for cancellation requests\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+A task that represents the asynchronous operation\. 200 with the CSV file \(`text/csv`, UTF\-8\), 401 without a valid user token, 400 for an incomplete or invalid bounding box or an uninitialized area, 503 on a transient database failure, or 500 when the read failed\.
 
 <a name='DiGi.GIS.WebAPI.Classes.OrtoAreaController.RemoveObjectAsync(double,double,double,double,string,System.Threading.CancellationToken)'></a>
 

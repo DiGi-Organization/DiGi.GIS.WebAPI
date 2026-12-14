@@ -69,5 +69,16 @@ namespace DiGi.GIS.WebAPI.Constants
         /// The delay before each blank refetch (<see cref="ImageBlankRefetchCount"/>). Short, because a blank is an answer, not a transport failure that needs back-off.
         /// </summary>
         public static readonly TimeSpan ImageBlankRefetchDelay = TimeSpan.FromSeconds(1);
+
+        /// <summary>
+        /// The header row of the label export (<c>gis/ortoarea/labelsexport</c>): the fixed columns of the agreement (kappa) input of DiGi.GIS.WebAPI.UI#84, in the order the Orto Data page has always written them.
+        /// <para>The column names are a contract with every reader of an exported file - the page's own download, a script and an AI model alike - so a column is only ever appended, never renamed or reordered.</para>
+        /// </summary>
+        public const string LabelCsvHeader = "area_key,bbox,cell_id,object_kind,county_id,reference,object_id,polygon_wkt,epoch_year,observation_date_min,observation_date_max,state,interpreter,note,updated_at";
+
+        /// <summary>
+        /// The media type of the label export: CSV in UTF-8 (RFC 4180, CRLF line ends).
+        /// </summary>
+        public const string LabelCsvContentType = "text/csv; charset=utf-8";
     }
 }

@@ -491,6 +491,34 @@ public static readonly TimeSpan ImageFetchRetryDelay;
 #### Field Value
 [System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
 
+<a name='DiGi.GIS.WebAPI.Constants.OrtoArea.LabelCsvContentType'></a>
+
+## OrtoArea\.LabelCsvContentType Field
+
+The media type of the label export: CSV in UTF\-8 \(RFC 4180, CRLF line ends\)\.
+
+```csharp
+public const string LabelCsvContentType = "text/csv; charset=utf-8";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.GIS.WebAPI.Constants.OrtoArea.LabelCsvHeader'></a>
+
+## OrtoArea\.LabelCsvHeader Field
+
+The header row of the label export \(`gis/ortoarea/labelsexport`\): the fixed columns of the agreement \(kappa\) input of DiGi\.GIS\.WebAPI\.UI\#84, in the order the Orto Data page has always written them\.
+
+The column names are a contract with every reader of an exported file - the page's own download, a script and an AI model alike - so a column is only ever appended, never renamed or reordered.
+
+```csharp
+public const string LabelCsvHeader = "area_key,bbox,cell_id,object_kind,county_id,reference,object_id,polygon_wkt,epoch_year,observation_date_min,observation_date_max,state,interpreter,note,updated_at";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.GIS.WebAPI.Constants.OrtoArea.MaximumAreaSide'></a>
 
 ## OrtoArea\.MaximumAreaSide Field
