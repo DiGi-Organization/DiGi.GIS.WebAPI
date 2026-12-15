@@ -8773,6 +8773,47 @@ The configuration file watcher for the GIS PostgreSQL Web API\.
 The converter used to read the open building release register and footprint tables in PostgreSQL\.
 ### Methods
 
+<a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.GetAttributeCompletenessAsync(string,System.Collections.Generic.List_int_,int,System.Threading.CancellationToken)'></a>
+
+## OpenBuildingController\.GetAttributeCompletenessAsync\(string, List\<int\>, int, CancellationToken\) Method
+
+Asynchronously retrieves the attribute completeness of one dataset's footprint table per county part and primary source: for every attribute key of the dataset's map, how many rows carry a non\-null value and \- where the dataset marks its values that way \- how many of those were measured, estimated, or neither \(DiGi\.GIS\.PostgreSQL\#160\)\.
+
+Unlike `summariesbycountyids` this route serves `ghs_obat` as well: its `object` carries `Attributes` like every other dataset's rows. At least one county part must be named - the read detoasts every row of the scope, so it is never issued over a whole table by default.
+
+```csharp
+public System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> GetAttributeCompletenessAsync(string? datasetKey, System.Collections.Generic.List<int>? countyIds, int commandTimeout=600, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.GetAttributeCompletenessAsync(string,System.Collections.Generic.List_int_,int,System.Threading.CancellationToken).datasetKey'></a>
+
+`datasetKey` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The dataset key to read \(`eubucco`, `overture`, `osm`, `dbsm`, `microsoft`, `ghs_obat`\); a key that names no dataset is refused with HTTP 400\.
+
+<a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.GetAttributeCompletenessAsync(string,System.Collections.Generic.List_int_,int,System.Threading.CancellationToken).countyIds'></a>
+
+`countyIds` [System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')
+
+The identifiers of the county parts to read, repeated once per part\. Required, at most [MaximumSummaryCountyCount](DiGi.GIS.WebAPI.Constants.md#DiGi.GIS.WebAPI.Constants.OrtoDatas.MaximumSummaryCountyCount 'DiGi\.GIS\.WebAPI\.Constants\.OrtoDatas\.MaximumSummaryCountyCount')\.
+
+<a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.GetAttributeCompletenessAsync(string,System.Collections.Generic.List_int_,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the execution of the command\. A value of 0 disables the timeout; a negative value is refused with HTTP 400\. Defaults to 600 seconds\.
+
+<a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.GetAttributeCompletenessAsync(string,System.Collections.Generic.List_int_,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken') to observe while waiting for the task to complete\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult') carrying the completeness rows as JSON \(empty when the scope holds no row\), 404 when the dataset's table does not exist yet, or an error status\.
+
 <a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.GetDatasetsAsync(string,int,System.Threading.CancellationToken)'></a>
 
 ## OpenBuildingController\.GetDatasetsAsync\(string, int, CancellationToken\) Method

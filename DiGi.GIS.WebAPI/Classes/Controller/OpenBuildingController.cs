@@ -188,6 +188,94 @@ namespace DiGi.GIS.WebAPI.Classes
         }
 
         /// <summary>
+        /// Asynchronously retrieves the attribute completeness of one dataset's footprint table per county part and primary source: for every attribute key of the dataset's map, how many rows carry a non-null value and - where the dataset marks its values that way - how many of those were measured, estimated, or neither (DiGi.GIS.PostgreSQL#160).
+        /// <para>Unlike <c>summariesbycountyids</c> this route serves <c>ghs_obat</c> as well: its <c>object</c> carries <c>Attributes</c> like every other dataset's rows. At least one county part must be named - the read detoasts every row of the scope, so it is never issued over a whole table by default.</para>
+        /// </summary>
+        /// <param name="datasetKey">The dataset key to read (<c>eubucco</c>, <c>overture</c>, <c>osm</c>, <c>dbsm</c>, <c>microsoft</c>, <c>ghs_obat</c>); a key that names no dataset is refused with HTTP 400.</param>
+        /// <param name="countyIds">The identifiers of the county parts to read, repeated once per part. Required, at most <see cref="Constants.OrtoDatas.MaximumSummaryCountyCount"/>.</param>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout; a negative value is refused with HTTP 400. Defaults to 600 seconds.</param>
+        /// <param name="cancellationToken">The <see cref="CancellationToken"/> to observe while waiting for the task to complete.</param>
+        /// <returns>An <see cref="IActionResult"/> carrying the completeness rows as JSON (empty when the scope holds no row), 404 when the dataset's table does not exist yet, or an error status.</returns>
+        [HttpGet("attributecompleteness", Name = $"{nameof(OpenBuildingController)}_{nameof(GetAttributeCompletenessAsync)}")]
+        [ApiExplorerSettings(IgnoreApi = false)]
+        [ProducesResponseType(typeof(List<PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> GetAttributeCompletenessAsync([BindRequired, FromQuery(Name = "datasetkey")] string? datasetKey, [FromQuery(Name = "countyids")] List<int>? countyIds, [Minimum(0), FromQuery(Name = "commandtimeout")] int commandTimeout = 600, CancellationToken cancellationToken = default)
+        {
+            Serilog.Modify.Log("{Type}:{Name} started for dataset {DatasetKey} and {CountyCount} counties", nameof(OpenBuildingController), nameof(GetAttributeCompletenessAsync), datasetKey ?? string.Empty, countyIds?.Count ?? 0);
+
+            if (openBuildingPostgreSQLConverter is null)
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "OpenBuildingPostgreSQLConverter cannot be null");
+                return BadRequest();
+            }
+
+            if (commandTimeout < 0)
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "CommandTimeout cannot be negative");
+                return BadRequest();
+            }
+
+            string? tableName = PostgreSQL.Query.OpenBuildingTableName(datasetKey);
+            if (tableName is null)
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "Unknown dataset key {DatasetKey}", datasetKey ?? string.Empty);
+                return BadRequest($"Unknown dataset key '{datasetKey}'.");
+            }
+
+            if (countyIds is null || countyIds.Count == 0)
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "No county named");
+                return BadRequest("At least one county must be named.");
+            }
+
+            if (countyIds.Count > Constants.OrtoDatas.MaximumSummaryCountyCount)
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "Too many counties named: {Count}, the limit is {Maximum}", countyIds.Count, Constants.OrtoDatas.MaximumSummaryCountyCount);
+                return BadRequest($"At most {Constants.OrtoDatas.MaximumSummaryCountyCount} counties may be named.");
+            }
+
+            List<PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult>? openBuildingAttributeCompletenessResults;
+            try
+            {
+                openBuildingAttributeCompletenessResults = await openBuildingPostgreSQLConverter.GetAttributeCompletenessByCountyIdsAsync(datasetKey, countyIds, commandTimeout, cancellationToken);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (NpgsqlException exception) when (exception.IsTransient)
+            {
+                Serilog.Modify.Log(exception, "{Type}:{Name} failed (transient database failure)", nameof(OpenBuildingController), nameof(GetAttributeCompletenessAsync));
+                HttpContext.Response.Headers["Retry-After"] = "30";
+                return StatusCode(503, "Database temporarily unavailable; retry shortly");
+            }
+            catch (Exception exception)
+            {
+                Serilog.Modify.Log(exception, "Database could not be queried");
+                return StatusCode(500, "Internal server error during database query");
+            }
+
+            if (openBuildingAttributeCompletenessResults is null)
+            {
+                Serilog.Modify.Log("The footprint table of dataset {DatasetKey} does not exist", datasetKey ?? string.Empty);
+                return NotFound();
+            }
+
+            string? json = Core.Convert.ToSystem_String(openBuildingAttributeCompletenessResults);
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                return StatusCode(500, "Internal server error during serialization");
+            }
+
+            Serilog.Modify.Log("Number of OpenBuildingAttributeCompletenessResults to be returned: {Count}", openBuildingAttributeCompletenessResults.Count);
+            return Content(json, "application/json");
+        }
+
+        /// <summary>
         /// Asynchronously retrieves the disk use of the open building tables: the total size in bytes (table, TOAST and indexes) and the planner's row estimate of every county partition of a footprint table, and of the unpartitioned GHS-OBAT table as a whole (DiGi.GIS.PostgreSQL#150).
         /// <para>Read from the system catalog only, so it answers in milliseconds however large the tables are. The sizes of a table's partitions sum to the table's size. The measured disk use of the pilot imports (DiGi.GIS.PostgreSQL#126) and the per-county figure a full-country roll-out is extrapolated from.</para>
         /// </summary>
