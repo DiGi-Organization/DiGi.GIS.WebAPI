@@ -141,6 +141,17 @@
 		<Reference Include="DiGi.Serilog">
 		  <HintPath>..\..\DiGi.Serilog\bin\DiGi.Serilog.dll</HintPath>
 		</Reference>
+		<!-- The fail-closed account check of the solar radiation write routes (DiGi.GIS.WebAPI#114) reads
+		     users.shared_data_writer through UserPostgreSQLConverter. DiGi.User.WebAPI reaches this assembly
+		     by HintPath at run time, but a HintPath reference does not carry its own references to this
+		     project (Coding - Host Dependencies.md 2), and UserPostgreSQLConverter is typed from DiGi.User,
+		     so both have to be declared here. -->
+		<Reference Include="DiGi.User.PostgreSQL">
+		  <HintPath>..\..\DiGi.User.PostgreSQL\bin\DiGi.User.PostgreSQL.dll</HintPath>
+		</Reference>
+		<Reference Include="DiGi.User">
+		  <HintPath>..\..\DiGi.User\bin\DiGi.User.dll</HintPath>
+		</Reference>
 		<Reference Include="DiGi.Weather">
 		  <HintPath>..\..\DiGi.Weather\bin\DiGi.Weather.dll</HintPath>
 		</Reference>

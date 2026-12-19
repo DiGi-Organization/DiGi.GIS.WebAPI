@@ -26,6 +26,7 @@ namespace DiGi.GIS.WebAPI.Classes
         private readonly GISWebAPIConfigurationFileWatcher GISWebAPIConfigurationFileWatcher;
         private readonly DiGi.WebAPI.Classes.SecurityKeyManager? securityKeyManager;
         private readonly DiGi.WebAPI.Classes.TokenRevocationStore? tokenRevocationStore;
+        private readonly DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter? userPostgreSQLConverter;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="BuildingSolarRadiationController"/> class. This is the controller's only public constructor: MVC activates it through <c>ActivatorUtilities</c>, and a second one would answer every action with 500 (<c>Coding - WebAPI Contracts.md</c> §5).
@@ -36,7 +37,8 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="administrativeAreal2DPostgreSQLConverter">The converter of the <c>administrative_areal_2d</c> table (Main database), which widens that decision to the sibling parts of the county.</param>
         /// <param name="securityKeyManager">The user extension&apos;s security key manager; <c>null</c> when the user extension is not loaded, in which case every write is refused with 401.</param>
         /// <param name="tokenRevocationStore">The user extension&apos;s token revocation store; <c>null</c> when the user extension is not loaded, in which case every write is refused with 401.</param>
-        public BuildingSolarRadiationController(GISWebAPIConfigurationFileWatcher GISWebAPIConfigurationFileWatcher, BuildingSolarRadiationPostgreSQLConverter buildingSolarRadiationPostgreSQLConverter, Building2DPostgreSQLConverter building2DPostgreSQLConverter, AdministrativeAreal2DPostgreSQLConverter administrativeAreal2DPostgreSQLConverter, DiGi.WebAPI.Classes.SecurityKeyManager? securityKeyManager = null, DiGi.WebAPI.Classes.TokenRevocationStore? tokenRevocationStore = null)
+        /// <param name="userPostgreSQLConverter">The converter of the user database, read for <c>users.shared_data_writer</c> on every write; <c>null</c> when the user extension is not loaded or no user database is configured, in which case no write can be established as allowed and every one is refused with 400 (DiGi.GIS.WebAPI#114).</param>
+        public BuildingSolarRadiationController(GISWebAPIConfigurationFileWatcher GISWebAPIConfigurationFileWatcher, BuildingSolarRadiationPostgreSQLConverter buildingSolarRadiationPostgreSQLConverter, Building2DPostgreSQLConverter building2DPostgreSQLConverter, AdministrativeAreal2DPostgreSQLConverter administrativeAreal2DPostgreSQLConverter, DiGi.WebAPI.Classes.SecurityKeyManager? securityKeyManager = null, DiGi.WebAPI.Classes.TokenRevocationStore? tokenRevocationStore = null, DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter? userPostgreSQLConverter = null)
         {
             this.GISWebAPIConfigurationFileWatcher = GISWebAPIConfigurationFileWatcher;
             this.buildingSolarRadiationPostgreSQLConverter = buildingSolarRadiationPostgreSQLConverter;
@@ -44,6 +46,7 @@ namespace DiGi.GIS.WebAPI.Classes
             this.administrativeAreal2DPostgreSQLConverter = administrativeAreal2DPostgreSQLConverter;
             this.securityKeyManager = securityKeyManager;
             this.tokenRevocationStore = tokenRevocationStore;
+            this.userPostgreSQLConverter = userPostgreSQLConverter;
         }
 
         /// <summary>
@@ -269,12 +272,12 @@ namespace DiGi.GIS.WebAPI.Classes
 
         /// <summary>
         /// Stores the solar radiation of a building on behalf of the signed-in visitor, replacing the result stored for the same key.
-        /// <para>The bearer token identifies the user, as for <c>yearbuiltdata/setuseryearbuilt</c>, and <see cref="GISWebAPIConfigurationFileWatcher.AllowUpdateSolarRadiationData"/> gates the write; each refusal is logged distinctly so the cause of a 4xx is recoverable where the status is shared. The server stamps <see cref="GIS.Classes.BuildingSolarRadiationResult.UserEmail"/> from the token, ignoring any value in the body, and sets <see cref="GIS.Classes.BuildingSolarRadiationResult.CreatedAt"/> to now.</para>
+        /// <para>The bearer token identifies the user, as for <c>yearbuiltdata/setuseryearbuilt</c>, and <see cref="GISWebAPIConfigurationFileWatcher.AllowUpdateSolarRadiationData"/> gates the write; each refusal is logged distinctly so the cause of a 4xx is recoverable where the status is shared. Beside that flag the signed-in account is checked against <c>users.shared_data_writer</c>: with the flag on, an account whose switch is off is refused the same way, read at the moment of storing and with no cache, so switching it off stops this very write. The server stamps <see cref="GIS.Classes.BuildingSolarRadiationResult.UserEmail"/> from the token, ignoring any value in the body, and sets <see cref="GIS.Classes.BuildingSolarRadiationResult.CreatedAt"/> to now.</para>
         /// <para>The body is the DiGi JSON of a <see cref="GIS.Classes.BuildingSolarRadiationResult"/> (<c>ToJsonObject()</c>, with <c>_type</c>), bound as a <see cref="JsonObject"/> so the host's System.Text.Json formatter never sees the DiGi layout. The county part is resolved from the body's reference through <c>building_2d</c>, widened to the sibling parts of the body's <c>CountyId</c>; the body's part is only the candidate (<c>Coding - GIS Administrative Data.md</c>).</para>
         /// </summary>
         /// <param name="jsonObject">The result to store.</param>
         /// <param name="cancellationToken">The <see cref="CancellationToken"/> to observe for cancellation requests.</param>
-        /// <returns>A task that represents the asynchronous operation. 200 with the id of the stored row; 401 without a valid user token; 400 for a disabled flag or an invalid body; 404 when no part of the county holds the reference; 503 for a transient database failure; or 500 when the write failed.</returns>
+        /// <returns>A task that represents the asynchronous operation. 200 with the id of the stored row; 401 without a valid user token; 400 for a disabled flag, an invalid body, or an account that may not write shared data; 404 when no part of the county holds the reference; 503 for a transient database failure; or 500 when the write failed.</returns>
         [HttpPost("setsolarradiation", Name = $"{nameof(BuildingSolarRadiationController)}_{nameof(SetSolarRadiationAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [ProducesResponseType(typeof(long), StatusCodes.Status200OK)]
@@ -327,6 +330,13 @@ namespace DiGi.GIS.WebAPI.Classes
             if (rejection is not null)
             {
                 Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "SetSolarRadiation rejected: {Rejection}", rejection);
+                return BadRequest();
+            }
+
+            // Last of the checks, and before any database work: read at the moment of storing, with no cache, so
+            // switching the switch off stops this very write (DiGi.GIS.WebAPI#114).
+            if (!await MayWriteSharedDataAsync(email, nameof(SetSolarRadiationAsync), cancellationToken))
+            {
                 return BadRequest();
             }
 
@@ -392,13 +402,13 @@ namespace DiGi.GIS.WebAPI.Classes
 
         /// <summary>
         /// Stores the solar radiation of several buildings on behalf of the signed-in visitor, replacing the results stored for the same keys: every result of the request is stored, or none is.
-        /// <para>The batch form of <see cref="SetSolarRadiationAsync"/>, for a client-side solve (DiGi.GIS.WebAPI#93): the same bearer token, the same <see cref="GISWebAPIConfigurationFileWatcher.AllowUpdateSolarRadiationData"/> gate in the same order, the same checks per result, and the same stamping - the user email from the token and one time for the whole request, never the body's.</para>
+        /// <para>The batch form of <see cref="SetSolarRadiationAsync"/>, for a client-side solve (DiGi.GIS.WebAPI#93): the same bearer token, the same <see cref="GISWebAPIConfigurationFileWatcher.AllowUpdateSolarRadiationData"/> gate in the same order, the same account gate read once for the whole request, the same checks per result, and the same stamping - the user email from the token and one time for the whole request, never the body's.</para>
         /// <para>The body is a JSON array of the DiGi JSON of <see cref="GIS.Classes.BuildingSolarRadiationResult"/> (<c>ToJsonObject()</c>, with <c>_type</c>), at most <see cref="Constants.SolarRadiation.MaximumBatchCount"/> of them. Everything is checked before anything is written: one result that cannot be stored, or two with one key (building model id, radius, solver version), refuses the whole request with 400. The results are then resolved to their county parts, each through <c>building_2d</c> within the parts of its own <c>CountyId</c>, as the single write does (<c>Coding - GIS Administrative Data.md</c>); one reference that no part holds refuses the whole request with 404. The write is one transaction over every part, so a failure or a cancellation leaves nothing of the request behind.</para>
         /// </summary>
         /// <param name="jsonArray">The results to store.</param>
         /// <param name="commandTimeout">The timeout in seconds for each command of the county part lookups and of the write. A value of 0 disables the timeout; a negative value is refused with HTTP 400. Defaults to 600 seconds.</param>
         /// <param name="cancellationToken">The <see cref="CancellationToken"/> to observe for cancellation requests.</param>
-        /// <returns>A task that represents the asynchronous operation. 200 with the number of results stored, which is the number sent; 401 without a valid user token; 400 for a disabled flag, a negative timeout, a missing, empty or oversized body, a result that cannot be stored or a repeated key; 404 when a reference is held by no part of its county; 503 for a transient database failure; or 500 when nothing could be written.</returns>
+        /// <returns>A task that represents the asynchronous operation. 200 with the number of results stored, which is the number sent; 401 without a valid user token; 400 for a disabled flag, a negative timeout, a missing, empty or oversized body, a result that cannot be stored, a repeated key, or an account that may not write shared data; 404 when a reference is held by no part of its county; 503 for a transient database failure; or 500 when nothing could be written.</returns>
         [HttpPost("setsolarradiations", Name = $"{nameof(BuildingSolarRadiationController)}_{nameof(SetSolarRadiationsAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [ProducesResponseType(typeof(int), StatusCodes.Status200OK)]
@@ -484,6 +494,13 @@ namespace DiGi.GIS.WebAPI.Classes
                 }
 
                 buildingSolarRadiationResults.Add(buildingSolarRadiationResult);
+            }
+
+            // Last of the checks, and before anything is written: one read for the whole request, at the moment
+            // of storing, with no cache, so switching the switch off stops this very write (DiGi.GIS.WebAPI#114).
+            if (!await MayWriteSharedDataAsync(email, nameof(SetSolarRadiationsAsync), cancellationToken))
+            {
+                return BadRequest();
             }
 
             try
@@ -576,6 +593,29 @@ namespace DiGi.GIS.WebAPI.Classes
                 Serilog.Modify.Log(exception, "{Type}:{Name} failed", nameof(BuildingSolarRadiationController), nameof(SetSolarRadiationsAsync));
                 return StatusCode(500, "Internal server error during stored solar radiation write");
             }
+        }
+
+        // The account's gate on a write: true only when the user database says the signed-in account may write
+        // shared data. Read at the moment of storing, through UserPostgreSQLConverter - the same read
+        // user/shareddatawriter answers with, so this route and that route cannot disagree about the value
+        // (DiGi.GIS.WebAPI#114). Fail closed by construction: a converter that is not there, an account that
+        // does not exist, a column or table that does not exist and a database that cannot be reached each
+        // answer false, because that is what the read itself answers - no second reading of the rule here.
+        private async Task<bool> MayWriteSharedDataAsync(string email, string route, CancellationToken cancellationToken)
+        {
+            if (userPostgreSQLConverter is null)
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "{Route} rejected: no {Type} is available, so the account's shared data writer could not be read", route, nameof(DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter));
+                return false;
+            }
+
+            if (!await userPostgreSQLConverter.GetSharedDataWriterAsync(email, cancellationToken: cancellationToken))
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "{Route} rejected: {Email} may not write shared data", route, email);
+                return false;
+            }
+
+            return true;
         }
 
         // The first reason the body cannot be stored, or null when it can: the members the key and the stored row need,
