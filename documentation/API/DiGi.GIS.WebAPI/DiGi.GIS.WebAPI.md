@@ -3122,6 +3122,47 @@ The [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dot
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 `true` when the identifier names a county part; `false` when it names a row of another type, names no row, or the converter is `null`\.
 
+<a name='DiGi.GIS.WebAPI.Query.PlanningMeasureScopeMessage(System.Collections.Generic.IReadOnlyCollection_int_,System.Nullable_DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType_,System.Nullable_int_,double)'></a>
+
+## Query\.PlanningMeasureScopeMessage\(IReadOnlyCollection\<int\>, Nullable\<PlanningMeasureUnitType\>, Nullable\<int\>, double\) Method
+
+Checks the scope shared by the planning measure reads \(DiGi\.GIS\.WebAPI\#109\): the county parts, the aggregation level, the grid cell size and the minimum footprint area\.
+
+The county list must hold between one and [MaximumCountyCount](DiGi.GIS.WebAPI.Constants.md#DiGi.GIS.WebAPI.Constants.PlanningMeasure.MaximumCountyCount 'DiGi\.GIS\.WebAPI\.Constants\.PlanningMeasure\.MaximumCountyCount') identifiers, or [MaximumFineGridCountyCount](DiGi.GIS.WebAPI.Constants.md#DiGi.GIS.WebAPI.Constants.PlanningMeasure.MaximumFineGridCountyCount 'DiGi\.GIS\.WebAPI\.Constants\.PlanningMeasure\.MaximumFineGridCountyCount') for a grid of cells smaller than [FineGridCellSize](DiGi.GIS.WebAPI.Constants.md#DiGi.GIS.WebAPI.Constants.PlanningMeasure.FineGridCellSize 'DiGi\.GIS\.WebAPI\.Constants\.PlanningMeasure\.FineGridCellSize'). A grid cell read needs a cell size a run computes by default ([DiGi\.GIS\.PostgreSQL\.Classes\.PostgreSQLOpenBuildingPlanningMeasureTaskOptions\.CellSizes](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.postgresql.classes.postgresqlopenbuildingplanningmeasuretaskoptions.cellsizes 'DiGi\.GIS\.PostgreSQL\.Classes\.PostgreSQLOpenBuildingPlanningMeasureTaskOptions\.CellSizes')) and the other levels take none, so a size that could not apply is never silently ignored.
+
+```csharp
+public static string? PlanningMeasureScopeMessage(System.Collections.Generic.IReadOnlyCollection<int>? countyIds, System.Nullable<DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType> unitType, System.Nullable<int> cellSize, double minArea);
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Query.PlanningMeasureScopeMessage(System.Collections.Generic.IReadOnlyCollection_int_,System.Nullable_DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType_,System.Nullable_int_,double).countyIds'></a>
+
+`countyIds` [System\.Collections\.Generic\.IReadOnlyCollection&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlycollection-1 'System\.Collections\.Generic\.IReadOnlyCollection\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlycollection-1 'System\.Collections\.Generic\.IReadOnlyCollection\`1')
+
+The county parts named by the caller\.
+
+<a name='DiGi.GIS.WebAPI.Query.PlanningMeasureScopeMessage(System.Collections.Generic.IReadOnlyCollection_int_,System.Nullable_DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType_,System.Nullable_int_,double).unitType'></a>
+
+`unitType` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[DiGi\.GIS\.PostgreSQL\.Enums\.PlanningMeasureUnitType](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.postgresql.enums.planningmeasureunittype 'DiGi\.GIS\.PostgreSQL\.Enums\.PlanningMeasureUnitType')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The aggregation level named by the caller\.
+
+<a name='DiGi.GIS.WebAPI.Query.PlanningMeasureScopeMessage(System.Collections.Generic.IReadOnlyCollection_int_,System.Nullable_DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType_,System.Nullable_int_,double).cellSize'></a>
+
+`cellSize` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The grid cell size in metres named by the caller\.
+
+<a name='DiGi.GIS.WebAPI.Query.PlanningMeasureScopeMessage(System.Collections.Generic.IReadOnlyCollection_int_,System.Nullable_DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType_,System.Nullable_int_,double).minArea'></a>
+
+`minArea` [System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')
+
+The minimum footprint area in square metres named by the caller\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+Why the scope is refused, or null when it is accepted\.
+
 <a name='DiGi.GIS.WebAPI.Query.PredictedYearBuiltRunsAsync(thisDiGi.GIS.WebAPI.Classes.GISWebAPIManager,System.Collections.Generic.IEnumerable_int_,int,DiGi.WebAPI.Classes.PostOptions,System.Threading.CancellationToken)'></a>
 
 ## Query\.PredictedYearBuiltRunsAsync\(this GISWebAPIManager, IEnumerable\<int\>, int, PostOptions, CancellationToken\) Method

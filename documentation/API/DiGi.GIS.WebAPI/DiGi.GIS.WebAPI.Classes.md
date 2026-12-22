@@ -8744,7 +8744,7 @@ public System.Collections.Generic.IEnumerable<DiGi.GIS.Classes.OccupancyData>? V
 
 ## OpenBuildingController Class
 
-Web API controller for the open building datasets \(EUBUCCO, Overture, OSM, DBSM, Microsoft, GHS\-OBAT\) stored beside BDOT10k: the release register, per\-county summaries of the footprint tables, their disk use \(DiGi\.GIS\.PostgreSQL\#121\) and the match summaries against BDOT10k \(DiGi\.GIS\.WebAPI\#108\)\.
+Web API controller for the open building datasets \(EUBUCCO, Overture, OSM, DBSM, Microsoft, GHS\-OBAT\) stored beside BDOT10k: the release register, per\-county summaries of the footprint tables, their disk use \(DiGi\.GIS\.PostgreSQL\#121\) the match summaries against BDOT10k \(DiGi\.GIS\.WebAPI\#108\) and the planning measures of BDOT10k and the open datasets with their differences \(DiGi\.GIS\.WebAPI\#109\)\.
 
 Read-only. It exposes the evidence paper 01 needs to state which release of each dataset was compared, when it was fetched, and how much of it comes from a register, OpenStreetMap or a detector.
 
@@ -8755,28 +8755,34 @@ public class OpenBuildingController : DiGi.WebAPI.Classes.WebAPIController
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [Microsoft\.AspNetCore\.Mvc\.ControllerBase](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.controllerbase 'Microsoft\.AspNetCore\.Mvc\.ControllerBase') → [DiGi\.WebAPI\.Classes\.WebAPIController](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.classes.webapicontroller 'DiGi\.WebAPI\.Classes\.WebAPIController') → OpenBuildingController
 ### Constructors
 
-<a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.OpenBuildingController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter)'></a>
+<a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.OpenBuildingController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasurePostgreSQLConverter)'></a>
 
-## OpenBuildingController\(GISWebAPIConfigurationFileWatcher, OpenBuildingPostgreSQLConverter\) Constructor
+## OpenBuildingController\(GISWebAPIConfigurationFileWatcher, OpenBuildingPostgreSQLConverter, OpenBuildingPlanningMeasurePostgreSQLConverter\) Constructor
 
 Initializes a new instance of the [OpenBuildingController](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.OpenBuildingController 'DiGi\.GIS\.WebAPI\.Classes\.OpenBuildingController') class\.
 
 ```csharp
-public OpenBuildingController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher GISWebAPIConfigurationFileWatcher, DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter openBuildingPostgreSQLConverter);
+public OpenBuildingController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher GISWebAPIConfigurationFileWatcher, DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter openBuildingPostgreSQLConverter, DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasurePostgreSQLConverter openBuildingPlanningMeasurePostgreSQLConverter);
 ```
 #### Parameters
 
-<a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.OpenBuildingController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter).GISWebAPIConfigurationFileWatcher'></a>
+<a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.OpenBuildingController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasurePostgreSQLConverter).GISWebAPIConfigurationFileWatcher'></a>
 
 `GISWebAPIConfigurationFileWatcher` [GISWebAPIConfigurationFileWatcher](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher 'DiGi\.GIS\.WebAPI\.Classes\.GISWebAPIConfigurationFileWatcher')
 
 The configuration file watcher for the GIS PostgreSQL Web API\.
 
-<a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.OpenBuildingController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter).openBuildingPostgreSQLConverter'></a>
+<a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.OpenBuildingController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasurePostgreSQLConverter).openBuildingPostgreSQLConverter'></a>
 
 `openBuildingPostgreSQLConverter` [DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingPostgreSQLConverter](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.postgresql.classes.openbuildingpostgresqlconverter 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingPostgreSQLConverter')
 
 The converter used to read the open building release register and footprint tables in PostgreSQL\.
+
+<a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.OpenBuildingController(DiGi.GIS.WebAPI.Classes.GISWebAPIConfigurationFileWatcher,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasurePostgreSQLConverter).openBuildingPlanningMeasurePostgreSQLConverter'></a>
+
+`openBuildingPlanningMeasurePostgreSQLConverter` [DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingPlanningMeasurePostgreSQLConverter](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.postgresql.classes.openbuildingplanningmeasurepostgresqlconverter 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingPlanningMeasurePostgreSQLConverter')
+
+The converter used to read the stored planning measures of BDOT10k and the open building datasets in PostgreSQL\.
 ### Methods
 
 <a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.GetAttributeCompletenessAsync(string,System.Collections.Generic.List_int_,int,System.Threading.CancellationToken)'></a>
@@ -8958,6 +8964,146 @@ The [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dot
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult') carrying the summaries as JSON \(an empty list when no link is in scope\), 400 for a missing or unknown dataset key or a missing, empty or oversized county list, 404 when the link table does not exist yet, 503 on a transient database failure, or 500 when the read failed\.
+
+<a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.GetPlanningDifferencesAsync(string,System.Collections.Generic.List_int_,System.Nullable_DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType_,System.Nullable_int_,double,double,double,bool,int,System.Threading.CancellationToken)'></a>
+
+## OpenBuildingController\.GetPlanningDifferencesAsync\(string, List\<int\>, Nullable\<PlanningMeasureUnitType\>, Nullable\<int\>, double, double, double, bool, int, CancellationToken\) Method
+
+Asynchronously compares one open dataset with BDOT10k unit by unit over county parts \(paper 01, figure R3, DiGi\.GIS\.WebAPI\#109\): both sets of measures of `planningmeasures`, the difference of the built\-up area and whether it is significant\.
+
+A difference is significant when it exceeds both [relativeThreshold](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.OpenBuildingController.GetPlanningDifferencesAsync(string,System.Collections.Generic.List_int_,System.Nullable_DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType_,System.Nullable_int_,double,double,double,bool,int,System.Threading.CancellationToken).relativeThreshold 'DiGi\.GIS\.WebAPI\.Classes\.OpenBuildingController\.GetPlanningDifferencesAsync\(string, System\.Collections\.Generic\.List\<int\>, System\.Nullable\<DiGi\.GIS\.PostgreSQL\.Enums\.PlanningMeasureUnitType\>, System\.Nullable\<int\>, double, double, double, bool, int, System\.Threading\.CancellationToken\)\.relativeThreshold') of BDOT10k's built-up area and [shareThreshold](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.OpenBuildingController.GetPlanningDifferencesAsync(string,System.Collections.Generic.List_int_,System.Nullable_DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType_,System.Nullable_int_,double,double,double,bool,int,System.Threading.CancellationToken).shareThreshold 'DiGi\.GIS\.WebAPI\.Classes\.OpenBuildingController\.GetPlanningDifferencesAsync\(string, System\.Collections\.Generic\.List\<int\>, System\.Nullable\<DiGi\.GIS\.PostgreSQL\.Enums\.PlanningMeasureUnitType\>, System\.Nullable\<int\>, double, double, double, bool, int, System\.Threading\.CancellationToken\)\.shareThreshold') of the unit area. A unit only one side fills counts as zero on the other; a county part the dataset or BDOT10k was not computed for is left out rather than reported as a difference. The thresholds are applied on reading, so a sensitivity variant needs no new run.
+
+Read-only: the rows exist only after the planning-measure run has stored them (DiGi.GIS.PostgreSQL#187).
+
+```csharp
+public System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> GetPlanningDifferencesAsync(string? datasetKey, System.Collections.Generic.List<int>? countyIds, System.Nullable<DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType> unitType, System.Nullable<int> cellSize=null, double minArea=0.0, double relativeThreshold=0.1, double shareThreshold=0.005, bool includePartial=false, int commandTimeout=600, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.GetPlanningDifferencesAsync(string,System.Collections.Generic.List_int_,System.Nullable_DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType_,System.Nullable_int_,double,double,double,bool,int,System.Threading.CancellationToken).datasetKey'></a>
+
+`datasetKey` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The open dataset to compare \(`eubucco`, `overture`, `osm`, `dbsm`, `microsoft`\); case is ignored\. Required; `bdot10k` is the reference itself and `ghs_obat` holds no footprints, so both are refused\.
+
+<a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.GetPlanningDifferencesAsync(string,System.Collections.Generic.List_int_,System.Nullable_DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType_,System.Nullable_int_,double,double,double,bool,int,System.Threading.CancellationToken).countyIds'></a>
+
+`countyIds` [System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')
+
+The identifiers of the county parts to read, repeated once per part\. Required, at most [MaximumCountyCount](DiGi.GIS.WebAPI.Constants.md#DiGi.GIS.WebAPI.Constants.PlanningMeasure.MaximumCountyCount 'DiGi\.GIS\.WebAPI\.Constants\.PlanningMeasure\.MaximumCountyCount'), and at most [MaximumFineGridCountyCount](DiGi.GIS.WebAPI.Constants.md#DiGi.GIS.WebAPI.Constants.PlanningMeasure.MaximumFineGridCountyCount 'DiGi\.GIS\.WebAPI\.Constants\.PlanningMeasure\.MaximumFineGridCountyCount') for grid cells smaller than [FineGridCellSize](DiGi.GIS.WebAPI.Constants.md#DiGi.GIS.WebAPI.Constants.PlanningMeasure.FineGridCellSize 'DiGi\.GIS\.WebAPI\.Constants\.PlanningMeasure\.FineGridCellSize') m\.
+
+<a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.GetPlanningDifferencesAsync(string,System.Collections.Generic.List_int_,System.Nullable_DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType_,System.Nullable_int_,double,double,double,bool,int,System.Threading.CancellationToken).unitType'></a>
+
+`unitType` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[DiGi\.GIS\.PostgreSQL\.Enums\.PlanningMeasureUnitType](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.postgresql.enums.planningmeasureunittype 'DiGi\.GIS\.PostgreSQL\.Enums\.PlanningMeasureUnitType')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The aggregation level: 1 county part, 2 municipality, 3 grid cell\. Required\.
+
+<a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.GetPlanningDifferencesAsync(string,System.Collections.Generic.List_int_,System.Nullable_DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType_,System.Nullable_int_,double,double,double,bool,int,System.Threading.CancellationToken).cellSize'></a>
+
+`cellSize` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The grid cell size in metres, one of the sizes a run computes by default \(100, 250, 500, 1000\)\. Required for grid cells, refused for the other levels\.
+
+<a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.GetPlanningDifferencesAsync(string,System.Collections.Generic.List_int_,System.Nullable_DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType_,System.Nullable_int_,double,double,double,bool,int,System.Threading.CancellationToken).minArea'></a>
+
+`minArea` [System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')
+
+The minimum footprint area in square metres the rows were computed with\. Defaults to 0\.
+
+<a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.GetPlanningDifferencesAsync(string,System.Collections.Generic.List_int_,System.Nullable_DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType_,System.Nullable_int_,double,double,double,bool,int,System.Threading.CancellationToken).relativeThreshold'></a>
+
+`relativeThreshold` [System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')
+
+The fraction of BDOT10k's built\-up area a significant difference must exceed\. Defaults to 0\.1\.
+
+<a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.GetPlanningDifferencesAsync(string,System.Collections.Generic.List_int_,System.Nullable_DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType_,System.Nullable_int_,double,double,double,bool,int,System.Threading.CancellationToken).shareThreshold'></a>
+
+`shareThreshold` [System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')
+
+The fraction of the unit area a significant difference must exceed\. Defaults to 0\.005\.
+
+<a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.GetPlanningDifferencesAsync(string,System.Collections.Generic.List_int_,System.Nullable_DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType_,System.Nullable_int_,double,double,double,bool,int,System.Threading.CancellationToken).includePartial'></a>
+
+`includePartial` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether units reaching outside the scope of the run are compared too\. Defaults to false\.
+
+<a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.GetPlanningDifferencesAsync(string,System.Collections.Generic.List_int_,System.Nullable_DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType_,System.Nullable_int_,double,double,double,bool,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the execution of the command\. A value of 0 disables the timeout; a negative value is refused with HTTP 400\. Defaults to 600 seconds\.
+
+<a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.GetPlanningDifferencesAsync(string,System.Collections.Generic.List_int_,System.Nullable_DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType_,System.Nullable_int_,double,double,double,bool,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken') to observe while waiting for the task to complete\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult') carrying the comparisons as JSON ordered by unit, 400 for a refused parameter, 404 when the measure table does not exist yet, 503 on a transient database failure, or 500 when the read failed\.
+
+<a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.GetPlanningMeasuresAsync(string,System.Collections.Generic.List_int_,System.Nullable_DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType_,System.Nullable_int_,double,int,System.Threading.CancellationToken)'></a>
+
+## OpenBuildingController\.GetPlanningMeasuresAsync\(string, List\<int\>, Nullable\<PlanningMeasureUnitType\>, Nullable\<int\>, double, int, CancellationToken\) Method
+
+Asynchronously reads the stored planning measures of one dataset over county parts \(paper 01, result block 5, DiGi\.GIS\.WebAPI\#109\): per county part, municipality or grid cell the built\-up area \(`FootprintArea`\), the footprint\-to\-footprint distance to the nearest building \(`Nearest...`\) and the roof area \(LoD1: `FootprintArea`; LoD2: `LoD2RoofArea` over `LoD2FootprintArea`\)\.
+
+One dataset per request: `bdot10k` is the reference, so read it with the same parameters to set it beside an open dataset. The scope is the named county parts, never a code: a multi-part county is read by naming every part.
+
+Read-only: the rows exist only after the planning-measure run has stored them (DiGi.GIS.PostgreSQL#187). An empty list means no row for the dataset, unit kind, cell size and minimum area in the named parts.
+
+```csharp
+public System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> GetPlanningMeasuresAsync(string? datasetKey, System.Collections.Generic.List<int>? countyIds, System.Nullable<DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType> unitType, System.Nullable<int> cellSize=null, double minArea=0.0, int commandTimeout=600, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.GetPlanningMeasuresAsync(string,System.Collections.Generic.List_int_,System.Nullable_DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType_,System.Nullable_int_,double,int,System.Threading.CancellationToken).datasetKey'></a>
+
+`datasetKey` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The dataset to read \(`bdot10k`, `eubucco`, `overture`, `osm`, `dbsm`, `microsoft`\); case is ignored\. Required; `ghs_obat` holds attributes, not footprints, and is refused\.
+
+<a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.GetPlanningMeasuresAsync(string,System.Collections.Generic.List_int_,System.Nullable_DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType_,System.Nullable_int_,double,int,System.Threading.CancellationToken).countyIds'></a>
+
+`countyIds` [System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')
+
+The identifiers of the county parts to read, repeated once per part\. Required, at most [MaximumCountyCount](DiGi.GIS.WebAPI.Constants.md#DiGi.GIS.WebAPI.Constants.PlanningMeasure.MaximumCountyCount 'DiGi\.GIS\.WebAPI\.Constants\.PlanningMeasure\.MaximumCountyCount'), and at most [MaximumFineGridCountyCount](DiGi.GIS.WebAPI.Constants.md#DiGi.GIS.WebAPI.Constants.PlanningMeasure.MaximumFineGridCountyCount 'DiGi\.GIS\.WebAPI\.Constants\.PlanningMeasure\.MaximumFineGridCountyCount') for grid cells smaller than [FineGridCellSize](DiGi.GIS.WebAPI.Constants.md#DiGi.GIS.WebAPI.Constants.PlanningMeasure.FineGridCellSize 'DiGi\.GIS\.WebAPI\.Constants\.PlanningMeasure\.FineGridCellSize') m\.
+
+<a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.GetPlanningMeasuresAsync(string,System.Collections.Generic.List_int_,System.Nullable_DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType_,System.Nullable_int_,double,int,System.Threading.CancellationToken).unitType'></a>
+
+`unitType` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[DiGi\.GIS\.PostgreSQL\.Enums\.PlanningMeasureUnitType](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.postgresql.enums.planningmeasureunittype 'DiGi\.GIS\.PostgreSQL\.Enums\.PlanningMeasureUnitType')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The aggregation level: 1 county part, 2 municipality, 3 grid cell\. Required\.
+
+<a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.GetPlanningMeasuresAsync(string,System.Collections.Generic.List_int_,System.Nullable_DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType_,System.Nullable_int_,double,int,System.Threading.CancellationToken).cellSize'></a>
+
+`cellSize` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The grid cell size in metres, one of the sizes a run computes by default \(100, 250, 500, 1000\)\. Required for grid cells, refused for the other levels\.
+
+<a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.GetPlanningMeasuresAsync(string,System.Collections.Generic.List_int_,System.Nullable_DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType_,System.Nullable_int_,double,int,System.Threading.CancellationToken).minArea'></a>
+
+`minArea` [System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')
+
+The minimum footprint area in square metres the rows were computed with\. Defaults to 0\.
+
+<a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.GetPlanningMeasuresAsync(string,System.Collections.Generic.List_int_,System.Nullable_DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType_,System.Nullable_int_,double,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the execution of the command\. A value of 0 disables the timeout; a negative value is refused with HTTP 400\. Defaults to 600 seconds\.
+
+<a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.GetPlanningMeasuresAsync(string,System.Collections.Generic.List_int_,System.Nullable_DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType_,System.Nullable_int_,double,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken') to observe while waiting for the task to complete\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult') carrying the rows as JSON ordered by county part, unit and cell, 400 for a refused parameter, 404 when the measure table does not exist yet, 503 on a transient database failure, or 500 when the read failed\.
 
 <a name='DiGi.GIS.WebAPI.Classes.OpenBuildingController.GetSizesAsync(string,System.Collections.Generic.List_int_,int,System.Threading.CancellationToken)'></a>
 

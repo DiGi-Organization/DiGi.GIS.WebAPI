@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 namespace DiGi.GIS.WebAPI.Classes
 {
     /// <summary>
-    /// Web API controller for the open building datasets (EUBUCCO, Overture, OSM, DBSM, Microsoft, GHS-OBAT) stored beside BDOT10k: the release register, per-county summaries of the footprint tables, their disk use (DiGi.GIS.PostgreSQL#121) and the match summaries against BDOT10k (DiGi.GIS.WebAPI#108).
+    /// Web API controller for the open building datasets (EUBUCCO, Overture, OSM, DBSM, Microsoft, GHS-OBAT) stored beside BDOT10k: the release register, per-county summaries of the footprint tables, their disk use (DiGi.GIS.PostgreSQL#121) the match summaries against BDOT10k (DiGi.GIS.WebAPI#108) and the planning measures of BDOT10k and the open datasets with their differences (DiGi.GIS.WebAPI#109).
     /// <para>Read-only. It exposes the evidence paper 01 needs to state which release of each dataset was compared, when it was fetched, and how much of it comes from a register, OpenStreetMap or a detector.</para>
     /// </summary>
     [ApiController]
@@ -19,15 +19,18 @@ namespace DiGi.GIS.WebAPI.Classes
     public class OpenBuildingController : DiGi.WebAPI.Classes.WebAPIController
     {
         private readonly GISWebAPIConfigurationFileWatcher GISWebAPIConfigurationFileWatcher;
+        private readonly PostgreSQL.Classes.OpenBuildingPlanningMeasurePostgreSQLConverter openBuildingPlanningMeasurePostgreSQLConverter;
         private readonly PostgreSQL.Classes.OpenBuildingPostgreSQLConverter openBuildingPostgreSQLConverter;
 
         /// <summary>Initializes a new instance of the <see cref="OpenBuildingController"/> class.</summary>
         /// <param name="GISWebAPIConfigurationFileWatcher">The configuration file watcher for the GIS PostgreSQL Web API.</param>
         /// <param name="openBuildingPostgreSQLConverter">The converter used to read the open building release register and footprint tables in PostgreSQL.</param>
-        public OpenBuildingController(GISWebAPIConfigurationFileWatcher GISWebAPIConfigurationFileWatcher, PostgreSQL.Classes.OpenBuildingPostgreSQLConverter openBuildingPostgreSQLConverter)
+        /// <param name="openBuildingPlanningMeasurePostgreSQLConverter">The converter used to read the stored planning measures of BDOT10k and the open building datasets in PostgreSQL.</param>
+        public OpenBuildingController(GISWebAPIConfigurationFileWatcher GISWebAPIConfigurationFileWatcher, PostgreSQL.Classes.OpenBuildingPostgreSQLConverter openBuildingPostgreSQLConverter, PostgreSQL.Classes.OpenBuildingPlanningMeasurePostgreSQLConverter openBuildingPlanningMeasurePostgreSQLConverter)
         {
             this.GISWebAPIConfigurationFileWatcher = GISWebAPIConfigurationFileWatcher;
             this.openBuildingPostgreSQLConverter = openBuildingPostgreSQLConverter;
+            this.openBuildingPlanningMeasurePostgreSQLConverter = openBuildingPlanningMeasurePostgreSQLConverter;
         }
 
         /// <summary>
@@ -529,6 +532,206 @@ namespace DiGi.GIS.WebAPI.Classes
             }
 
             Serilog.Modify.Log("Number of OpenBuildingMatchSummaryResults to be returned: {Count}", openBuildingMatchSummaryResults.Count);
+            return Content(json, "application/json");
+        }
+
+        /// <summary>
+        /// Asynchronously reads the stored planning measures of one dataset over county parts (paper 01, result block 5, DiGi.GIS.WebAPI#109): per county part, municipality or grid cell the built-up area (<c>FootprintArea</c>), the footprint-to-footprint distance to the nearest building (<c>Nearest...</c>) and the roof area (LoD1: <c>FootprintArea</c>; LoD2: <c>LoD2RoofArea</c> over <c>LoD2FootprintArea</c>).
+        /// <para>One dataset per request: <c>bdot10k</c> is the reference, so read it with the same parameters to set it beside an open dataset. The scope is the named county parts, never a code: a multi-part county is read by naming every part.</para>
+        /// <para>Read-only: the rows exist only after the planning-measure run has stored them (DiGi.GIS.PostgreSQL#187). An empty list means no row for the dataset, unit kind, cell size and minimum area in the named parts.</para>
+        /// </summary>
+        /// <param name="datasetKey">The dataset to read (<c>bdot10k</c>, <c>eubucco</c>, <c>overture</c>, <c>osm</c>, <c>dbsm</c>, <c>microsoft</c>); case is ignored. Required; <c>ghs_obat</c> holds attributes, not footprints, and is refused.</param>
+        /// <param name="countyIds">The identifiers of the county parts to read, repeated once per part. Required, at most <see cref="Constants.PlanningMeasure.MaximumCountyCount"/>, and at most <see cref="Constants.PlanningMeasure.MaximumFineGridCountyCount"/> for grid cells smaller than <see cref="Constants.PlanningMeasure.FineGridCellSize"/> m.</param>
+        /// <param name="unitType">The aggregation level: 1 county part, 2 municipality, 3 grid cell. Required.</param>
+        /// <param name="cellSize">The grid cell size in metres, one of the sizes a run computes by default (100, 250, 500, 1000). Required for grid cells, refused for the other levels.</param>
+        /// <param name="minArea">The minimum footprint area in square metres the rows were computed with. Defaults to 0.</param>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout; a negative value is refused with HTTP 400. Defaults to 600 seconds.</param>
+        /// <param name="cancellationToken">The <see cref="CancellationToken"/> to observe while waiting for the task to complete.</param>
+        /// <returns>An <see cref="IActionResult"/> carrying the rows as JSON ordered by county part, unit and cell, 400 for a refused parameter, 404 when the measure table does not exist yet, 503 on a transient database failure, or 500 when the read failed.</returns>
+        [HttpGet("planningmeasures", Name = $"{nameof(OpenBuildingController)}_{nameof(GetPlanningMeasuresAsync)}")]
+        [ApiExplorerSettings(IgnoreApi = false)]
+        [ProducesResponseType(typeof(List<PostgreSQL.Classes.OpenBuildingPlanningMeasureResult>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> GetPlanningMeasuresAsync([BindRequired, FromQuery(Name = "datasetkey")] string? datasetKey, [FromQuery(Name = "countyids")] List<int>? countyIds, [BindRequired, FromQuery(Name = "unittype")] PostgreSQL.Enums.PlanningMeasureUnitType? unitType, [FromQuery(Name = "cellsize")] int? cellSize = null, [Minimum(0), FromQuery(Name = "minarea")] double minArea = 0, [Minimum(0), FromQuery(Name = "commandtimeout")] int commandTimeout = 600, CancellationToken cancellationToken = default)
+        {
+            Serilog.Modify.Log("{Type}:{Name} started for dataset {DatasetKey} and {CountyCount} counties", nameof(OpenBuildingController), nameof(GetPlanningMeasuresAsync), datasetKey ?? string.Empty, countyIds?.Count ?? 0);
+
+            if (openBuildingPlanningMeasurePostgreSQLConverter is null)
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "OpenBuildingPlanningMeasurePostgreSQLConverter cannot be null");
+                return BadRequest();
+            }
+
+            if (commandTimeout < 0)
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "CommandTimeout cannot be negative");
+                return BadRequest();
+            }
+
+            // The stored keys are lower case, while the key check of the other routes ignores case.
+            string? datasetKey_Temp = datasetKey?.Trim().ToLowerInvariant();
+
+            string? tableName = PostgreSQL.Query.OpenBuildingTableName(datasetKey_Temp);
+            bool isBDOT = string.Equals(datasetKey_Temp, PostgreSQL.Constants.OpenBuildingPlanningMeasure.DatasetKey_BDOT10k, StringComparison.Ordinal);
+            if (!isBDOT && (tableName is null || string.Equals(tableName, PostgreSQL.Constants.TableName.GHS_OBAT_Building, StringComparison.Ordinal)))
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "Dataset key {DatasetKey} does not name a footprint dataset", datasetKey ?? string.Empty);
+                return BadRequest($"Dataset key '{datasetKey}' does not name a footprint dataset.");
+            }
+
+            string? message = Query.PlanningMeasureScopeMessage(countyIds, unitType, cellSize, minArea);
+            if (message is not null)
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "{Type}:{Name} refused: {Message}", nameof(OpenBuildingController), nameof(GetPlanningMeasuresAsync), message);
+                return BadRequest(message);
+            }
+
+            List<PostgreSQL.Classes.OpenBuildingPlanningMeasureResult>? openBuildingPlanningMeasureResults;
+            try
+            {
+                openBuildingPlanningMeasureResults = await openBuildingPlanningMeasurePostgreSQLConverter.GetPlanningMeasureResultsAsync([datasetKey_Temp!], countyIds, unitType!.Value, cellSize, minArea, commandTimeout, cancellationToken);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (NpgsqlException exception) when (exception.IsTransient)
+            {
+                Serilog.Modify.Log(exception, "{Type}:{Name} failed (transient database failure)", nameof(OpenBuildingController), nameof(GetPlanningMeasuresAsync));
+                HttpContext.Response.Headers["Retry-After"] = "30";
+                return StatusCode(503, "Database temporarily unavailable; retry shortly");
+            }
+            catch (Exception exception)
+            {
+                Serilog.Modify.Log(exception, "Database could not be queried");
+                return StatusCode(500, "Internal server error during database query");
+            }
+
+            if (openBuildingPlanningMeasureResults is null)
+            {
+                Serilog.Modify.Log("The building_dataset_planning_measure table does not exist");
+                return NotFound();
+            }
+
+            string? json = Core.Convert.ToSystem_String(openBuildingPlanningMeasureResults);
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                return StatusCode(500, "Internal server error during serialization");
+            }
+
+            Serilog.Modify.Log("Number of OpenBuildingPlanningMeasureResults to be returned: {Count}", openBuildingPlanningMeasureResults.Count);
+            return Content(json, "application/json");
+        }
+
+        /// <summary>
+        /// Asynchronously compares one open dataset with BDOT10k unit by unit over county parts (paper 01, figure R3, DiGi.GIS.WebAPI#109): both sets of measures of <c>planningmeasures</c>, the difference of the built-up area and whether it is significant.
+        /// <para>A difference is significant when it exceeds both <paramref name="relativeThreshold"/> of BDOT10k's built-up area and <paramref name="shareThreshold"/> of the unit area. A unit only one side fills counts as zero on the other; a county part the dataset or BDOT10k was not computed for is left out rather than reported as a difference. The thresholds are applied on reading, so a sensitivity variant needs no new run.</para>
+        /// <para>Read-only: the rows exist only after the planning-measure run has stored them (DiGi.GIS.PostgreSQL#187).</para>
+        /// </summary>
+        /// <param name="datasetKey">The open dataset to compare (<c>eubucco</c>, <c>overture</c>, <c>osm</c>, <c>dbsm</c>, <c>microsoft</c>); case is ignored. Required; <c>bdot10k</c> is the reference itself and <c>ghs_obat</c> holds no footprints, so both are refused.</param>
+        /// <param name="countyIds">The identifiers of the county parts to read, repeated once per part. Required, at most <see cref="Constants.PlanningMeasure.MaximumCountyCount"/>, and at most <see cref="Constants.PlanningMeasure.MaximumFineGridCountyCount"/> for grid cells smaller than <see cref="Constants.PlanningMeasure.FineGridCellSize"/> m.</param>
+        /// <param name="unitType">The aggregation level: 1 county part, 2 municipality, 3 grid cell. Required.</param>
+        /// <param name="cellSize">The grid cell size in metres, one of the sizes a run computes by default (100, 250, 500, 1000). Required for grid cells, refused for the other levels.</param>
+        /// <param name="minArea">The minimum footprint area in square metres the rows were computed with. Defaults to 0.</param>
+        /// <param name="relativeThreshold">The fraction of BDOT10k's built-up area a significant difference must exceed. Defaults to 0.1.</param>
+        /// <param name="shareThreshold">The fraction of the unit area a significant difference must exceed. Defaults to 0.005.</param>
+        /// <param name="includePartial">Whether units reaching outside the scope of the run are compared too. Defaults to false.</param>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout; a negative value is refused with HTTP 400. Defaults to 600 seconds.</param>
+        /// <param name="cancellationToken">The <see cref="CancellationToken"/> to observe while waiting for the task to complete.</param>
+        /// <returns>An <see cref="IActionResult"/> carrying the comparisons as JSON ordered by unit, 400 for a refused parameter, 404 when the measure table does not exist yet, 503 on a transient database failure, or 500 when the read failed.</returns>
+        [HttpGet("planningdifferences", Name = $"{nameof(OpenBuildingController)}_{nameof(GetPlanningDifferencesAsync)}")]
+        [ApiExplorerSettings(IgnoreApi = false)]
+        [ProducesResponseType(typeof(List<PostgreSQL.Classes.OpenBuildingPlanningDifferenceResult>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> GetPlanningDifferencesAsync(
+            [BindRequired, FromQuery(Name = "datasetkey")] string? datasetKey,
+            [FromQuery(Name = "countyids")] List<int>? countyIds,
+            [BindRequired, FromQuery(Name = "unittype")] PostgreSQL.Enums.PlanningMeasureUnitType? unitType,
+            [FromQuery(Name = "cellsize")] int? cellSize = null,
+            [Minimum(0), FromQuery(Name = "minarea")] double minArea = 0,
+            [Minimum(0), FromQuery(Name = "relativethreshold")] double relativeThreshold = 0.1,
+            [Minimum(0), FromQuery(Name = "sharethreshold")] double shareThreshold = 0.005,
+            [FromQuery(Name = "includepartial")] bool includePartial = false,
+            [Minimum(0), FromQuery(Name = "commandtimeout")] int commandTimeout = 600,
+            CancellationToken cancellationToken = default)
+        {
+            Serilog.Modify.Log("{Type}:{Name} started for dataset {DatasetKey} and {CountyCount} counties", nameof(OpenBuildingController), nameof(GetPlanningDifferencesAsync), datasetKey ?? string.Empty, countyIds?.Count ?? 0);
+
+            if (openBuildingPlanningMeasurePostgreSQLConverter is null)
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "OpenBuildingPlanningMeasurePostgreSQLConverter cannot be null");
+                return BadRequest();
+            }
+
+            if (commandTimeout < 0)
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "CommandTimeout cannot be negative");
+                return BadRequest();
+            }
+
+            // The stored keys are lower case, while the key check of the other routes ignores case.
+            string? datasetKey_Temp = datasetKey?.Trim().ToLowerInvariant();
+
+            string? tableName = PostgreSQL.Query.OpenBuildingTableName(datasetKey_Temp);
+            if (tableName is null || string.Equals(tableName, PostgreSQL.Constants.TableName.GHS_OBAT_Building, StringComparison.Ordinal))
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "Dataset key {DatasetKey} does not name an open footprint dataset", datasetKey ?? string.Empty);
+                return BadRequest($"Dataset key '{datasetKey}' does not name an open footprint dataset.");
+            }
+
+            if (!double.IsFinite(relativeThreshold) || relativeThreshold < 0 || !double.IsFinite(shareThreshold) || shareThreshold < 0)
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "Thresholds must be finite and not negative");
+                return BadRequest("Thresholds must be finite and not negative.");
+            }
+
+            string? message = Query.PlanningMeasureScopeMessage(countyIds, unitType, cellSize, minArea);
+            if (message is not null)
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "{Type}:{Name} refused: {Message}", nameof(OpenBuildingController), nameof(GetPlanningDifferencesAsync), message);
+                return BadRequest(message);
+            }
+
+            List<PostgreSQL.Classes.OpenBuildingPlanningDifferenceResult>? openBuildingPlanningDifferenceResults;
+            try
+            {
+                openBuildingPlanningDifferenceResults = await openBuildingPlanningMeasurePostgreSQLConverter.GetPlanningDifferenceResultsAsync([datasetKey_Temp!], countyIds, unitType!.Value, cellSize, minArea, relativeThreshold, shareThreshold, includePartial, commandTimeout, cancellationToken);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (NpgsqlException exception) when (exception.IsTransient)
+            {
+                Serilog.Modify.Log(exception, "{Type}:{Name} failed (transient database failure)", nameof(OpenBuildingController), nameof(GetPlanningDifferencesAsync));
+                HttpContext.Response.Headers["Retry-After"] = "30";
+                return StatusCode(503, "Database temporarily unavailable; retry shortly");
+            }
+            catch (Exception exception)
+            {
+                Serilog.Modify.Log(exception, "Database could not be queried");
+                return StatusCode(500, "Internal server error during database query");
+            }
+
+            if (openBuildingPlanningDifferenceResults is null)
+            {
+                Serilog.Modify.Log("The building_dataset_planning_measure table does not exist");
+                return NotFound();
+            }
+
+            string? json = Core.Convert.ToSystem_String(openBuildingPlanningDifferenceResults);
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                return StatusCode(500, "Internal server error during serialization");
+            }
+
+            Serilog.Modify.Log("Number of OpenBuildingPlanningDifferenceResults to be returned: {Count}", openBuildingPlanningDifferenceResults.Count);
             return Content(json, "application/json");
         }
     }
