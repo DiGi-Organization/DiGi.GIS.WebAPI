@@ -15,7 +15,7 @@ namespace DiGi.GIS.WebAPI.Classes
 {
     /// <summary>
     /// Serves the building shape labelling campaign of the Building Shape Accuracy feature (DiGi.GIS#12, DiGi.GIS.WebAPI#80): the next unlabelled footprint of a fixed sample for the signed-in annotator, the annotator's progress, the label write, the export of the sample and its labels, and the key-authorized sample load.
-    /// <para>Every annotator route sits behind the user session: the bearer token is resolved with <see cref="Query.GetUserEmail"/> and a missing or invalid one answers 401. The interpreter of a label is that session's e-mail and its timestamp is the server clock - never the body's. <c>nextsample</c> carries no solver shape, so the labelling stays blind; the solver shapes are served only by the <c>sampleitems</c> export. The writes are gated by <see cref="GISWebAPIConfigurationFileWatcher.AllowUpdateBuildingShapeLabel"/>: the label write answers 400 when it is disabled (a 401 there would read as an expired session and sign the annotator out), while the sample load, which additionally needs the <c>key</c> header, answers the key gate's 401 for both denials.</para>
+    /// <para>Every annotator route sits behind the user session: the bearer token is resolved with <see cref="Query.SessionUserEmailAsync"/> and a missing or invalid one answers 401. The interpreter of a label is that session's e-mail and its timestamp is the server clock - never the body's. <c>nextsample</c> carries no solver shape, so the labelling stays blind; the solver shapes are served only by the <c>sampleitems</c> export. The writes are gated by <see cref="GISWebAPIConfigurationFileWatcher.AllowUpdateBuildingShapeLabel"/>: the label write answers 400 when it is disabled (a 401 there would read as an expired session and sign the annotator out), while the sample load, which additionally needs the <c>key</c> header, answers the key gate's 401 for both denials.</para>
     /// <para>A transient database failure is left to <see cref="TransientDatabaseFailureAttribute"/> (503 with <c>Retry-After</c>); every other failure is logged and answered 500.</para>
     /// <para>The query names (<c>samplekey</c>, <c>afterordinal</c>, <c>countyids</c>, <c>size</c>, <c>seed</c>) are a hand-matched wire contract consumed by DiGi.GIS.WebAPI.UI#86 - renaming one breaks the relay silently.</para>
     /// </summary>
@@ -28,6 +28,7 @@ namespace DiGi.GIS.WebAPI.Classes
         private readonly Building2DPostgreSQLConverter building2DPostgreSQLConverter;
         private readonly BuildingShapePostgreSQLConverter buildingShapePostgreSQLConverter;
         private readonly DiGi.WebAPI.Classes.SecurityKeyManager? securityKeyManager;
+        private readonly DiGi.WebAPI.Classes.SessionValidityStore? sessionValidityStore;
         private readonly DiGi.WebAPI.Classes.TokenRevocationStore? tokenRevocationStore;
 
         // This has to stay the ONLY public constructor: MVC activates controllers through
@@ -39,13 +40,15 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="buildingShapePostgreSQLConverter">The converter for the labelling samples and their labels (Main database).</param>
         /// <param name="securityKeyManager">The user extension&apos;s security key manager; <c>null</c> when the user extension is not loaded, in which case every user-token check denies.</param>
         /// <param name="tokenRevocationStore">The user extension&apos;s token revocation store; <c>null</c> when the user extension is not loaded, in which case every user-token check denies.</param>
-        public BuildingShapeController(GISWebAPIConfigurationFileWatcher gISWebAPIConfigurationFileWatcher, Building2DPostgreSQLConverter building2DPostgreSQLConverter, BuildingShapePostgreSQLConverter buildingShapePostgreSQLConverter, DiGi.WebAPI.Classes.SecurityKeyManager? securityKeyManager = null, DiGi.WebAPI.Classes.TokenRevocationStore? tokenRevocationStore = null)
+        /// <param name="sessionValidityStore">The user extension&apos;s session store, which refuses a session older than the last password change; <c>null</c> when the user extension is not loaded, in which case every user-token check denies.</param>
+        public BuildingShapeController(GISWebAPIConfigurationFileWatcher gISWebAPIConfigurationFileWatcher, Building2DPostgreSQLConverter building2DPostgreSQLConverter, BuildingShapePostgreSQLConverter buildingShapePostgreSQLConverter, DiGi.WebAPI.Classes.SecurityKeyManager? securityKeyManager = null, DiGi.WebAPI.Classes.TokenRevocationStore? tokenRevocationStore = null, DiGi.WebAPI.Classes.SessionValidityStore? sessionValidityStore = null)
         {
             this.gISWebAPIConfigurationFileWatcher = gISWebAPIConfigurationFileWatcher;
             this.building2DPostgreSQLConverter = building2DPostgreSQLConverter;
             this.buildingShapePostgreSQLConverter = buildingShapePostgreSQLConverter;
             this.securityKeyManager = securityKeyManager;
             this.tokenRevocationStore = tokenRevocationStore;
+            this.sessionValidityStore = sessionValidityStore;
         }
 
         /// <summary>
@@ -68,7 +71,7 @@ namespace DiGi.GIS.WebAPI.Classes
         {
             Serilog.Modify.Log("{Type}:{Name} started", nameof(BuildingShapeController), nameof(NextSampleAsync));
 
-            string? email = Query.GetUserEmail(securityKeyManager, tokenRevocationStore, HttpContext.Request.Headers.Authorization);
+            string? email = await Query.SessionUserEmailAsync(securityKeyManager, tokenRevocationStore, sessionValidityStore, HttpContext.Request.Headers.Authorization, cancellationToken);
             if (email is null)
             {
                 Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "{Name} rejected: no valid user token", nameof(NextSampleAsync));
@@ -133,7 +136,7 @@ namespace DiGi.GIS.WebAPI.Classes
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> ProgressAsync([FromQuery(Name = "samplekey")] string? sampleKey, CancellationToken cancellationToken = default)
         {
-            string? email = Query.GetUserEmail(securityKeyManager, tokenRevocationStore, HttpContext.Request.Headers.Authorization);
+            string? email = await Query.SessionUserEmailAsync(securityKeyManager, tokenRevocationStore, sessionValidityStore, HttpContext.Request.Headers.Authorization, cancellationToken);
             if (email is null)
             {
                 Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "{Name} rejected: no valid user token", nameof(ProgressAsync));
@@ -192,7 +195,7 @@ namespace DiGi.GIS.WebAPI.Classes
         {
             Serilog.Modify.Log("{Type}:{Name} started", nameof(BuildingShapeController), nameof(SetLabelAsync));
 
-            string? email = Query.GetUserEmail(securityKeyManager, tokenRevocationStore, HttpContext.Request.Headers.Authorization);
+            string? email = await Query.SessionUserEmailAsync(securityKeyManager, tokenRevocationStore, sessionValidityStore, HttpContext.Request.Headers.Authorization, cancellationToken);
             if (email is null)
             {
                 Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "{Name} rejected: no valid user token", nameof(SetLabelAsync));
@@ -270,7 +273,7 @@ namespace DiGi.GIS.WebAPI.Classes
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> LabelsAsync([FromQuery(Name = "samplekey")] string? sampleKey, CancellationToken cancellationToken = default)
         {
-            string? email = Query.GetUserEmail(securityKeyManager, tokenRevocationStore, HttpContext.Request.Headers.Authorization);
+            string? email = await Query.SessionUserEmailAsync(securityKeyManager, tokenRevocationStore, sessionValidityStore, HttpContext.Request.Headers.Authorization, cancellationToken);
             if (email is null)
             {
                 Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "{Name} rejected: no valid user token", nameof(LabelsAsync));
@@ -319,7 +322,7 @@ namespace DiGi.GIS.WebAPI.Classes
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> SampleItemsAsync([FromQuery(Name = "samplekey")] string? sampleKey, CancellationToken cancellationToken = default)
         {
-            string? email = Query.GetUserEmail(securityKeyManager, tokenRevocationStore, HttpContext.Request.Headers.Authorization);
+            string? email = await Query.SessionUserEmailAsync(securityKeyManager, tokenRevocationStore, sessionValidityStore, HttpContext.Request.Headers.Authorization, cancellationToken);
             if (email is null)
             {
                 Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "{Name} rejected: no valid user token", nameof(SampleItemsAsync));

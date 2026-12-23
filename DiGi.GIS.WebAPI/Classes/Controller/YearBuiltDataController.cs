@@ -29,6 +29,7 @@ namespace DiGi.GIS.WebAPI.Classes
         private readonly GISWebAPIConfigurationFileWatcher GISWebAPIConfigurationFileWatcher;
         private readonly YearBuiltDataPostgreSQLConverter yearBuiltDataPostgreSQLConverter;
         private readonly DiGi.WebAPI.Classes.SecurityKeyManager? securityKeyManager;
+        private readonly DiGi.WebAPI.Classes.SessionValidityStore? sessionValidityStore;
         private readonly DiGi.WebAPI.Classes.TokenRevocationStore? tokenRevocationStore;
 
         /// <summary>
@@ -41,7 +42,16 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="buildingDataPostgreSQLConverter">The converter of the building data table, whose derived year built columns are recomputed after the stored history changes.</param>
         /// <param name="securityKeyManager">The user extension&apos;s security key manager; <c>null</c> when the user extension is not loaded, in which case every user-token check denies.</param>
         /// <param name="tokenRevocationStore">The user extension&apos;s token revocation store; <c>null</c> when the user extension is not loaded, in which case every user-token check denies.</param>
-        public YearBuiltDataController(GISWebAPIConfigurationFileWatcher GISWebAPIConfigurationFileWatcher, YearBuiltDataPostgreSQLConverter yearBuiltDataPostgreSQLConverter, Building2DPostgreSQLConverter building2DPostgreSQLConverter, AdministrativeAreal2DPostgreSQLConverter administrativeAreal2DPostgreSQLConverter, BuildingDataPostgreSQLConverter buildingDataPostgreSQLConverter, DiGi.WebAPI.Classes.SecurityKeyManager? securityKeyManager = null, DiGi.WebAPI.Classes.TokenRevocationStore? tokenRevocationStore = null)
+        /// <param name="sessionValidityStore">The user extension&apos;s session store, which refuses a session older than the last password change; <c>null</c> when the user extension is not loaded, in which case every user-token check denies.</param>
+        public YearBuiltDataController(
+            GISWebAPIConfigurationFileWatcher GISWebAPIConfigurationFileWatcher,
+            YearBuiltDataPostgreSQLConverter yearBuiltDataPostgreSQLConverter,
+            Building2DPostgreSQLConverter building2DPostgreSQLConverter,
+            AdministrativeAreal2DPostgreSQLConverter administrativeAreal2DPostgreSQLConverter,
+            BuildingDataPostgreSQLConverter buildingDataPostgreSQLConverter,
+            DiGi.WebAPI.Classes.SecurityKeyManager? securityKeyManager = null,
+            DiGi.WebAPI.Classes.TokenRevocationStore? tokenRevocationStore = null,
+            DiGi.WebAPI.Classes.SessionValidityStore? sessionValidityStore = null)
         {
             this.GISWebAPIConfigurationFileWatcher = GISWebAPIConfigurationFileWatcher;
             this.yearBuiltDataPostgreSQLConverter = yearBuiltDataPostgreSQLConverter;
@@ -50,6 +60,7 @@ namespace DiGi.GIS.WebAPI.Classes
             this.buildingDataPostgreSQLConverter = buildingDataPostgreSQLConverter;
             this.securityKeyManager = securityKeyManager;
             this.tokenRevocationStore = tokenRevocationStore;
+            this.sessionValidityStore = sessionValidityStore;
         }
 
         /// <summary>
@@ -306,7 +317,7 @@ namespace DiGi.GIS.WebAPI.Classes
         {
             Serilog.Modify.Log("{Type}:{Name} started", nameof(YearBuiltDataController), nameof(SetUserYearBuiltAsync));
 
-            string? email = Query.GetUserEmail(securityKeyManager, tokenRevocationStore, HttpContext.Request.Headers.Authorization);
+            string? email = await Query.SessionUserEmailAsync(securityKeyManager, tokenRevocationStore, sessionValidityStore, HttpContext.Request.Headers.Authorization, cancellationToken);
             if (email is null)
             {
                 Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "SetUserYearBuilt rejected: no valid user token");
@@ -417,7 +428,7 @@ namespace DiGi.GIS.WebAPI.Classes
         {
             Serilog.Modify.Log("{Type}:{Name} started", nameof(YearBuiltDataController), nameof(RemoveUserYearBuiltAsync));
 
-            string? email = Query.GetUserEmail(securityKeyManager, tokenRevocationStore, HttpContext.Request.Headers.Authorization);
+            string? email = await Query.SessionUserEmailAsync(securityKeyManager, tokenRevocationStore, sessionValidityStore, HttpContext.Request.Headers.Authorization, cancellationToken);
             if (email is null)
             {
                 Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "RemoveUserYearBuilt rejected: no valid user token");

@@ -22,7 +22,7 @@ namespace DiGi.GIS.WebAPI.Classes
 {
     /// <summary>
     /// Serves the full-interpretation test areas: the epoch list and the materialised imagery of an area, area creation with its server-drawn random cells, the polygons drawn in it, and the interpreter-stamped label rows (DiGi.GIS.WebAPI#74).
-    /// <para>Every route sits behind the user session: the bearer token is resolved with <see cref="Query.GetUserEmail"/> and a missing or invalid one answers 401. The query parameter names (<c>x_1</c>, <c>y_1</c>, <c>x_2</c>, <c>y_2</c>, <c>year</c>) are a hand-matched wire contract consumed by DiGi.GIS.WebAPI.UI#84 - renaming one breaks the relay silently, because ASP.NET ignores an unknown parameter and answers with the unfiltered result.</para>
+    /// <para>Every route sits behind the user session: the bearer token is resolved with <see cref="Query.SessionUserEmailAsync"/> and a missing or invalid one answers 401. The query parameter names (<c>x_1</c>, <c>y_1</c>, <c>x_2</c>, <c>y_2</c>, <c>year</c>) are a hand-matched wire contract consumed by DiGi.GIS.WebAPI.UI#84 - renaming one breaks the relay silently, because ASP.NET ignores an unknown parameter and answers with the unfiltered result.</para>
     /// <para>An area is named by <see cref="DiGi.GIS.Query.OrtoLocationKey(BoundingBox2D?)"/> of its box, so all six routes address the same area as long as the box's minimum corner matches; <c>areabyboundingbox</c> creates it on first sight, and every other route refuses a box whose area was never initialized with 400.</para>
     /// <para>The imagery of an epoch is fetched from the time-enabled WMS once per area and epoch and stored in <c>orto_area_image</c>: imagery (status 0) and the service's own "no imagery" answer (status 1) are both cached, while a transport failure (status 2) is not stored and answers 503 so the next request tries again. A blank (uniform) tile - the service's HTTP 200 answer for a flaky or missing epoch - is asked for again and, if it stays blank, is not stored either and answers 503; a stored status-0 row is re-checked before it is served, so a blank stored earlier is refetched rather than shown (DiGi.GIS.WebAPI#76).</para>
     /// </summary>
@@ -65,6 +65,7 @@ namespace DiGi.GIS.WebAPI.Classes
         private readonly OrtoAreaPostgreSQLConverter ortoAreaPostgreSQLConverter;
         private readonly OrtoSheetPostgreSQLConverter ortoSheetPostgreSQLConverter;
         private readonly DiGi.WebAPI.Classes.SecurityKeyManager? securityKeyManager;
+        private readonly DiGi.WebAPI.Classes.SessionValidityStore? sessionValidityStore;
         private readonly DiGi.WebAPI.Classes.TokenRevocationStore? tokenRevocationStore;
         private readonly DiGi.WebAPI.Interfaces.IAccessTokenValidator? accessTokenValidator;
 
@@ -94,6 +95,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="tokenRevocationStore">The user extension&apos;s token revocation store; <c>null</c> when the user extension is not loaded, in which case every user-token check denies.</param>
         /// <param name="openBuildingPostgreSQLConverter">The converter reading the open building footprint tables for <c>validationsummary</c>; <c>null</c> when not registered, in which case a request naming datasets answers 400.</param>
         /// <param name="accessTokenValidator">The user extension&apos;s personal access token validator, accepted by <c>areas</c> and <c>labelsexport</c> only (<see cref="DiGi.WebAPI.Constants.AccessTokenScope.OrtoAreaRead"/>); <c>null</c> when the user extension is not loaded, in which case those routes accept the session token alone.</param>
+        /// <param name="sessionValidityStore">The user extension&apos;s session store, which refuses a session older than the last password change; <c>null</c> when the user extension is not loaded, in which case every user-token check denies.</param>
         public OrtoAreaController(
             GISWebAPIConfigurationFileWatcher GISWebAPIConfigurationFileWatcher,
             Building2DPostgreSQLConverter building2DPostgreSQLConverter,
@@ -105,7 +107,8 @@ namespace DiGi.GIS.WebAPI.Classes
             DiGi.WebAPI.Classes.SecurityKeyManager? securityKeyManager = null,
             DiGi.WebAPI.Classes.TokenRevocationStore? tokenRevocationStore = null,
             OpenBuildingPostgreSQLConverter? openBuildingPostgreSQLConverter = null,
-            DiGi.WebAPI.Interfaces.IAccessTokenValidator? accessTokenValidator = null)
+            DiGi.WebAPI.Interfaces.IAccessTokenValidator? accessTokenValidator = null,
+            DiGi.WebAPI.Classes.SessionValidityStore? sessionValidityStore = null)
         {
             this.GISWebAPIConfigurationFileWatcher = GISWebAPIConfigurationFileWatcher;
             this.building2DPostgreSQLConverter = building2DPostgreSQLConverter;
@@ -118,6 +121,7 @@ namespace DiGi.GIS.WebAPI.Classes
             this.tokenRevocationStore = tokenRevocationStore;
             this.openBuildingPostgreSQLConverter = openBuildingPostgreSQLConverter;
             this.accessTokenValidator = accessTokenValidator;
+            this.sessionValidityStore = sessionValidityStore;
         }
 
         /// <summary>
@@ -141,7 +145,7 @@ namespace DiGi.GIS.WebAPI.Classes
         {
             Serilog.Modify.Log("{Type}:{Name} started", nameof(OrtoAreaController), nameof(AvailableYearsByBoundingBoxAsync));
 
-            string? email = Query.GetUserEmail(securityKeyManager, tokenRevocationStore, HttpContext.Request.Headers.Authorization);
+            string? email = await Query.SessionUserEmailAsync(securityKeyManager, tokenRevocationStore, sessionValidityStore, HttpContext.Request.Headers.Authorization, cancellationToken);
             if (email is null)
             {
                 Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "AvailableYearsByBoundingBox rejected: no valid user token");
@@ -216,7 +220,7 @@ namespace DiGi.GIS.WebAPI.Classes
             Serilog.Modify.Log("{Type}:{Name} started", nameof(OrtoAreaController), nameof(ImageByBoundingBoxAsync));
             Serilog.Modify.Log("BoundingBox provided: X_1={X_1}, Y_1={Y_1}, X_2={X_2}, Y_2={Y_2}, Year={Year}", x_1, y_1, x_2, y_2, year);
 
-            string? email = Query.GetUserEmail(securityKeyManager, tokenRevocationStore, HttpContext.Request.Headers.Authorization);
+            string? email = await Query.SessionUserEmailAsync(securityKeyManager, tokenRevocationStore, sessionValidityStore, HttpContext.Request.Headers.Authorization, cancellationToken);
             if (email is null)
             {
                 Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "ImageByBoundingBox rejected: no valid user token");
@@ -392,7 +396,7 @@ namespace DiGi.GIS.WebAPI.Classes
         {
             Serilog.Modify.Log("{Type}:{Name} started", nameof(OrtoAreaController), nameof(AreaByBoundingBoxAsync));
 
-            string? email = Query.GetUserEmail(securityKeyManager, tokenRevocationStore, HttpContext.Request.Headers.Authorization);
+            string? email = await Query.SessionUserEmailAsync(securityKeyManager, tokenRevocationStore, sessionValidityStore, HttpContext.Request.Headers.Authorization, cancellationToken);
             if (email is null)
             {
                 Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "AreaByBoundingBox rejected: no valid user token");
@@ -556,7 +560,7 @@ namespace DiGi.GIS.WebAPI.Classes
         {
             Serilog.Modify.Log("{Type}:{Name} started", nameof(OrtoAreaController), nameof(CreateObjectAsync));
 
-            string? email = Query.GetUserEmail(securityKeyManager, tokenRevocationStore, HttpContext.Request.Headers.Authorization);
+            string? email = await Query.SessionUserEmailAsync(securityKeyManager, tokenRevocationStore, sessionValidityStore, HttpContext.Request.Headers.Authorization, cancellationToken);
             if (email is null)
             {
                 Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "CreateObject rejected: no valid user token");
@@ -686,7 +690,7 @@ namespace DiGi.GIS.WebAPI.Classes
         {
             Serilog.Modify.Log("{Type}:{Name} started", nameof(OrtoAreaController), nameof(RemoveObjectAsync));
 
-            string? email = Query.GetUserEmail(securityKeyManager, tokenRevocationStore, HttpContext.Request.Headers.Authorization);
+            string? email = await Query.SessionUserEmailAsync(securityKeyManager, tokenRevocationStore, sessionValidityStore, HttpContext.Request.Headers.Authorization, cancellationToken);
             if (email is null)
             {
                 Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "RemoveObject rejected: no valid user token");
@@ -766,7 +770,7 @@ namespace DiGi.GIS.WebAPI.Classes
         {
             Serilog.Modify.Log("{Type}:{Name} started", nameof(OrtoAreaController), nameof(LabelsByBoundingBoxAsync));
 
-            string? email = Query.GetUserEmail(securityKeyManager, tokenRevocationStore, HttpContext.Request.Headers.Authorization);
+            string? email = await Query.SessionUserEmailAsync(securityKeyManager, tokenRevocationStore, sessionValidityStore, HttpContext.Request.Headers.Authorization, cancellationToken);
             if (email is null)
             {
                 Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "LabelsByBoundingBox rejected: no valid user token");
@@ -843,7 +847,7 @@ namespace DiGi.GIS.WebAPI.Classes
         {
             Serilog.Modify.Log("{Type}:{Name} started", nameof(OrtoAreaController), nameof(AreasAsync));
 
-            string? email = await Query.UserEmailAsync(securityKeyManager, tokenRevocationStore, accessTokenValidator, HttpContext.Request.Headers.Authorization, DiGi.WebAPI.Constants.AccessTokenScope.OrtoAreaRead, cancellationToken);
+            string? email = await Query.UserEmailAsync(securityKeyManager, tokenRevocationStore, sessionValidityStore, accessTokenValidator, HttpContext.Request.Headers.Authorization, DiGi.WebAPI.Constants.AccessTokenScope.OrtoAreaRead, cancellationToken);
             if (email is null)
             {
                 Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "Areas rejected: no valid user token");
@@ -905,7 +909,7 @@ namespace DiGi.GIS.WebAPI.Classes
         {
             Serilog.Modify.Log("{Type}:{Name} started", nameof(OrtoAreaController), nameof(LabelsExportAsync));
 
-            string? email = await Query.UserEmailAsync(securityKeyManager, tokenRevocationStore, accessTokenValidator, HttpContext.Request.Headers.Authorization, DiGi.WebAPI.Constants.AccessTokenScope.OrtoAreaRead, cancellationToken);
+            string? email = await Query.UserEmailAsync(securityKeyManager, tokenRevocationStore, sessionValidityStore, accessTokenValidator, HttpContext.Request.Headers.Authorization, DiGi.WebAPI.Constants.AccessTokenScope.OrtoAreaRead, cancellationToken);
             if (email is null)
             {
                 Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "LabelsExport rejected: no valid user token");
@@ -1027,7 +1031,7 @@ namespace DiGi.GIS.WebAPI.Classes
         {
             Serilog.Modify.Log("{Type}:{Name} started for {DatasetCount} datasets", nameof(OrtoAreaController), nameof(ValidationSummaryAsync), datasetKeys?.Count ?? 0);
 
-            string? email = Query.GetUserEmail(securityKeyManager, tokenRevocationStore, HttpContext.Request.Headers.Authorization);
+            string? email = await Query.SessionUserEmailAsync(securityKeyManager, tokenRevocationStore, sessionValidityStore, HttpContext.Request.Headers.Authorization, cancellationToken);
             if (email is null)
             {
                 Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "ValidationSummary rejected: no valid user token");
@@ -1130,7 +1134,7 @@ namespace DiGi.GIS.WebAPI.Classes
         {
             Serilog.Modify.Log("{Type}:{Name} started", nameof(OrtoAreaController), nameof(SetLabelAsync));
 
-            string? email = Query.GetUserEmail(securityKeyManager, tokenRevocationStore, HttpContext.Request.Headers.Authorization);
+            string? email = await Query.SessionUserEmailAsync(securityKeyManager, tokenRevocationStore, sessionValidityStore, HttpContext.Request.Headers.Authorization, cancellationToken);
             if (email is null)
             {
                 Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "SetLabel rejected: no valid user token");

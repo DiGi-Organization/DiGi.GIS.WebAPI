@@ -29,6 +29,7 @@ namespace DiGi.GIS.WebAPI.Classes
         private readonly GISWebAPIConfigurationFileWatcher GISWebAPIConfigurationFileWatcher;
         private readonly PostgreSQL.Classes.OrtoDatasPostgreSQLConverter ortoDatasPostgreSQLConverter;
         private readonly DiGi.WebAPI.Classes.SecurityKeyManager? securityKeyManager;
+        private readonly DiGi.WebAPI.Classes.SessionValidityStore? sessionValidityStore;
         private readonly DiGi.WebAPI.Classes.TokenRevocationStore? tokenRevocationStore;
         private readonly PostgreSQL.Classes.YearBuiltDataPostgreSQLConverter? yearBuiltDataPostgreSQLConverter;
 
@@ -42,7 +43,16 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="securityKeyManager">The user extension&apos;s security key manager; <c>null</c> when the user extension is not loaded, in which case every user-token check denies.</param>
         /// <param name="tokenRevocationStore">The user extension&apos;s token revocation store; <c>null</c> when the user extension is not loaded, in which case every user-token check denies.</param>
         /// <param name="yearBuiltDataPostgreSQLConverter">The converter reading the buildings and their year-built rows in the main database - the other half of the random unverified-building draw, whose orthophoto half is the storage database; <c>null</c> when the main store is not configured, in which case the draw answers 503.</param>
-        public OrtoDatasController(GISWebAPIConfigurationFileWatcher GISWebAPIConfigurationFileWatcher, PostgreSQL.Classes.OrtoDatasPostgreSQLConverter ortoDatasPostgreSQLConverter, PostgreSQL.Classes.Building2DPostgreSQLConverter building2DPostgreSQLConverter, PostgreSQL.Classes.AdministrativeAreal2DPostgreSQLConverter administrativeAreal2DPostgreSQLConverter, DiGi.WebAPI.Classes.SecurityKeyManager? securityKeyManager = null, DiGi.WebAPI.Classes.TokenRevocationStore? tokenRevocationStore = null, PostgreSQL.Classes.YearBuiltDataPostgreSQLConverter? yearBuiltDataPostgreSQLConverter = null)
+        /// <param name="sessionValidityStore">The user extension&apos;s session store, which refuses a session older than the last password change; <c>null</c> when the user extension is not loaded, in which case every user-token check denies.</param>
+        public OrtoDatasController(
+            GISWebAPIConfigurationFileWatcher GISWebAPIConfigurationFileWatcher,
+            PostgreSQL.Classes.OrtoDatasPostgreSQLConverter ortoDatasPostgreSQLConverter,
+            PostgreSQL.Classes.Building2DPostgreSQLConverter building2DPostgreSQLConverter,
+            PostgreSQL.Classes.AdministrativeAreal2DPostgreSQLConverter administrativeAreal2DPostgreSQLConverter,
+            DiGi.WebAPI.Classes.SecurityKeyManager? securityKeyManager = null,
+            DiGi.WebAPI.Classes.TokenRevocationStore? tokenRevocationStore = null,
+            PostgreSQL.Classes.YearBuiltDataPostgreSQLConverter? yearBuiltDataPostgreSQLConverter = null,
+            DiGi.WebAPI.Classes.SessionValidityStore? sessionValidityStore = null)
         {
             this.GISWebAPIConfigurationFileWatcher = GISWebAPIConfigurationFileWatcher;
             this.ortoDatasPostgreSQLConverter = ortoDatasPostgreSQLConverter;
@@ -51,6 +61,7 @@ namespace DiGi.GIS.WebAPI.Classes
             this.securityKeyManager = securityKeyManager;
             this.tokenRevocationStore = tokenRevocationStore;
             this.yearBuiltDataPostgreSQLConverter = yearBuiltDataPostgreSQLConverter;
+            this.sessionValidityStore = sessionValidityStore;
         }
 
         /// <summary>
@@ -75,7 +86,7 @@ namespace DiGi.GIS.WebAPI.Classes
         {
             Serilog.Modify.Log("{Type}:{Name} started", nameof(OrtoDatasController), nameof(GetYearsByReferenceAsync));
 
-            string? user = Query.GetUserEmail(securityKeyManager, tokenRevocationStore, HttpContext.Request.Headers.Authorization);
+            string? user = await Query.SessionUserEmailAsync(securityKeyManager, tokenRevocationStore, sessionValidityStore, HttpContext.Request.Headers.Authorization, cancellationToken);
             if (user is null)
             {
                 Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "GetYearsByReference rejected: no valid user token");
@@ -143,7 +154,7 @@ namespace DiGi.GIS.WebAPI.Classes
         {
             Serilog.Modify.Log("{Type}:{Name} started", nameof(OrtoDatasController), nameof(GetRandomBuilding2DReferenceAsync));
 
-            string? user = Query.GetUserEmail(securityKeyManager, tokenRevocationStore, HttpContext.Request.Headers.Authorization);
+            string? user = await Query.SessionUserEmailAsync(securityKeyManager, tokenRevocationStore, sessionValidityStore, HttpContext.Request.Headers.Authorization, cancellationToken);
             if (user is null)
             {
                 Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "GetRandomBuilding2DReference rejected: no valid user token");

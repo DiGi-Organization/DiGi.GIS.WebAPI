@@ -25,6 +25,7 @@ namespace DiGi.GIS.WebAPI.Classes
         private readonly BuildingSolarRadiationPostgreSQLConverter buildingSolarRadiationPostgreSQLConverter;
         private readonly GISWebAPIConfigurationFileWatcher GISWebAPIConfigurationFileWatcher;
         private readonly DiGi.WebAPI.Classes.SecurityKeyManager? securityKeyManager;
+        private readonly DiGi.WebAPI.Classes.SessionValidityStore? sessionValidityStore;
         private readonly DiGi.WebAPI.Classes.TokenRevocationStore? tokenRevocationStore;
         private readonly DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter? userPostgreSQLConverter;
 
@@ -38,7 +39,16 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="securityKeyManager">The user extension&apos;s security key manager; <c>null</c> when the user extension is not loaded, in which case every write is refused with 401.</param>
         /// <param name="tokenRevocationStore">The user extension&apos;s token revocation store; <c>null</c> when the user extension is not loaded, in which case every write is refused with 401.</param>
         /// <param name="userPostgreSQLConverter">The converter of the user database, read for <c>users.shared_data_writer</c> on every write; <c>null</c> when the user extension is not loaded or no user database is configured, in which case no write can be established as allowed and every one is refused with 400 (DiGi.GIS.WebAPI#114).</param>
-        public BuildingSolarRadiationController(GISWebAPIConfigurationFileWatcher GISWebAPIConfigurationFileWatcher, BuildingSolarRadiationPostgreSQLConverter buildingSolarRadiationPostgreSQLConverter, Building2DPostgreSQLConverter building2DPostgreSQLConverter, AdministrativeAreal2DPostgreSQLConverter administrativeAreal2DPostgreSQLConverter, DiGi.WebAPI.Classes.SecurityKeyManager? securityKeyManager = null, DiGi.WebAPI.Classes.TokenRevocationStore? tokenRevocationStore = null, DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter? userPostgreSQLConverter = null)
+        /// <param name="sessionValidityStore">The user extension&apos;s session store, which refuses a session older than the last password change; <c>null</c> when the user extension is not loaded, in which case every user-token check denies.</param>
+        public BuildingSolarRadiationController(
+            GISWebAPIConfigurationFileWatcher GISWebAPIConfigurationFileWatcher,
+            BuildingSolarRadiationPostgreSQLConverter buildingSolarRadiationPostgreSQLConverter,
+            Building2DPostgreSQLConverter building2DPostgreSQLConverter,
+            AdministrativeAreal2DPostgreSQLConverter administrativeAreal2DPostgreSQLConverter,
+            DiGi.WebAPI.Classes.SecurityKeyManager? securityKeyManager = null,
+            DiGi.WebAPI.Classes.TokenRevocationStore? tokenRevocationStore = null,
+            DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter? userPostgreSQLConverter = null,
+            DiGi.WebAPI.Classes.SessionValidityStore? sessionValidityStore = null)
         {
             this.GISWebAPIConfigurationFileWatcher = GISWebAPIConfigurationFileWatcher;
             this.buildingSolarRadiationPostgreSQLConverter = buildingSolarRadiationPostgreSQLConverter;
@@ -47,6 +57,7 @@ namespace DiGi.GIS.WebAPI.Classes
             this.securityKeyManager = securityKeyManager;
             this.tokenRevocationStore = tokenRevocationStore;
             this.userPostgreSQLConverter = userPostgreSQLConverter;
+            this.sessionValidityStore = sessionValidityStore;
         }
 
         /// <summary>
@@ -290,7 +301,7 @@ namespace DiGi.GIS.WebAPI.Classes
         {
             Serilog.Modify.Log("{Type}:{Name} started", nameof(BuildingSolarRadiationController), nameof(SetSolarRadiationAsync));
 
-            string? email = Query.GetUserEmail(securityKeyManager, tokenRevocationStore, HttpContext.Request.Headers.Authorization);
+            string? email = await Query.SessionUserEmailAsync(securityKeyManager, tokenRevocationStore, sessionValidityStore, HttpContext.Request.Headers.Authorization, cancellationToken);
             if (email is null)
             {
                 Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "SetSolarRadiation rejected: no valid user token");
@@ -421,7 +432,7 @@ namespace DiGi.GIS.WebAPI.Classes
         {
             Serilog.Modify.Log("{Type}:{Name} started for {Count} results", nameof(BuildingSolarRadiationController), nameof(SetSolarRadiationsAsync), jsonArray?.Count ?? 0);
 
-            string? email = Query.GetUserEmail(securityKeyManager, tokenRevocationStore, HttpContext.Request.Headers.Authorization);
+            string? email = await Query.SessionUserEmailAsync(securityKeyManager, tokenRevocationStore, sessionValidityStore, HttpContext.Request.Headers.Authorization, cancellationToken);
             if (email is null)
             {
                 Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "SetSolarRadiations rejected: no valid user token");
