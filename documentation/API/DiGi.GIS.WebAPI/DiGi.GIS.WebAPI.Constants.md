@@ -31,6 +31,21 @@ public static readonly int MaximumEstimatedCountCountyCount;
 #### Field Value
 [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
 
+<a name='DiGi.GIS.WebAPI.Constants.Building2D.MaximumGeometrySourceCountCountyCount'></a>
+
+## Building2D\.MaximumGeometrySourceCountCountyCount Field
+
+The largest number of county parts a single geometry source count request may name\.
+
+Unlike an estimate, the count reads every row of each part named, so the whole country is read in several requests.
+
+```csharp
+public static readonly int MaximumGeometrySourceCountCountyCount;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
 <a name='DiGi.GIS.WebAPI.Constants.BuildingData'></a>
 
 ## BuildingData Class

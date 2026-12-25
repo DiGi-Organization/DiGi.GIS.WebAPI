@@ -114,6 +114,29 @@ The northing of the second corner, or `null` when omitted\.
 [DiGi\.Geometry\.Planar\.Classes\.BoundingBox2D](https://learn.microsoft.com/en-us/dotnet/api/digi.geometry.planar.classes.boundingbox2d 'DiGi\.Geometry\.Planar\.Classes\.BoundingBox2D')  
 The bounding box, or null when a corner is missing or non\-finite, the corners are not ordered, or a side exceeds the maximum\.
 
+<a name='DiGi.GIS.WebAPI.Create.Building2DGeometrySourceCountResults(thisSystem.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.Building2DGeometrySourceSummaryResult_)'></a>
+
+## Create\.Building2DGeometrySourceCountResults\(this IEnumerable\<Building2DGeometrySourceSummaryResult\>\) Method
+
+Gathers the stored counts into one result per county polygon part, ordered by part \(DiGi\-Organization/DiGi\.GIS\.WebAPI\#110\)\.
+
+Each result counts every geometry source, zero included, and reports the rows holding none as [NotLoadedCount](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.Building2DGeometrySourceCountResult.NotLoadedCount 'DiGi\.GIS\.WebAPI\.Classes\.Building2DGeometrySourceCountResult\.NotLoadedCount').
+
+```csharp
+public static System.Collections.Generic.List<DiGi.GIS.WebAPI.Classes.Building2DGeometrySourceCountResult>? Building2DGeometrySourceCountResults(this System.Collections.Generic.IEnumerable<DiGi.GIS.PostgreSQL.Classes.Building2DGeometrySourceSummaryResult>? building2DGeometrySourceSummaryResults);
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Create.Building2DGeometrySourceCountResults(thisSystem.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.Building2DGeometrySourceSummaryResult_).building2DGeometrySourceSummaryResults'></a>
+
+`building2DGeometrySourceSummaryResults` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[DiGi\.GIS\.PostgreSQL\.Classes\.Building2DGeometrySourceSummaryResult](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.postgresql.classes.building2dgeometrysourcesummaryresult 'DiGi\.GIS\.PostgreSQL\.Classes\.Building2DGeometrySourceSummaryResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The counts per county part and source\.
+
+#### Returns
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[Building2DGeometrySourceCountResult](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.Building2DGeometrySourceCountResult 'DiGi\.GIS\.WebAPI\.Classes\.Building2DGeometrySourceCountResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
+One result per county part present in [building2DGeometrySourceSummaryResults](DiGi.GIS.WebAPI.md#DiGi.GIS.WebAPI.Create.Building2DGeometrySourceCountResults(thisSystem.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.Building2DGeometrySourceSummaryResult_).building2DGeometrySourceSummaryResults 'DiGi\.GIS\.WebAPI\.Create\.Building2DGeometrySourceCountResults\(this System\.Collections\.Generic\.IEnumerable\<DiGi\.GIS\.PostgreSQL\.Classes\.Building2DGeometrySourceSummaryResult\>\)\.building2DGeometrySourceSummaryResults'), or [null](https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/null 'https://docs\.microsoft\.com/en\-us/dotnet/csharp/language\-reference/keywords/null') when it is null\.
+
 <a name='DiGi.GIS.WebAPI.Create.GISWebAPIConfigurationFileWatcher()'></a>
 
 ## Create\.GISWebAPIConfigurationFileWatcher\(\) Method

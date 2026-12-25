@@ -1939,6 +1939,41 @@ The [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dot
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 A task that represents the asynchronous operation\. 200 with one estimate or `null` per identifier, 400 for invalid parameters, 503 on a transient database failure, or 500 when the estimates could not be read\.
 
+<a name='DiGi.GIS.WebAPI.Classes.Building2DController.GetGeometrySourceSummariesByCountyIdsAsync(System.Collections.Generic.List_int_,int,System.Threading.CancellationToken)'></a>
+
+## Building2DController\.GetGeometrySourceSummariesByCountyIdsAsync\(List\<int\>, int, CancellationToken\) Method
+
+Counts, per county polygon part, the buildings of each footprint geometry source \(DiGi\-Organization/DiGi\.GIS\.WebAPI\#110\)\.
+
+A part holding no building, an unknown one included, has no entry, so a request naming only such parts is answered with an empty list. A source not stored yet is counted in [NotLoadedCount](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.Building2DGeometrySourceCountResult.NotLoadedCount 'DiGi\.GIS\.WebAPI\.Classes\.Building2DGeometrySourceCountResult\.NotLoadedCount').
+
+```csharp
+public System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> GetGeometrySourceSummariesByCountyIdsAsync(System.Collections.Generic.List<int>? countyIds, int commandTimeout=600, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Classes.Building2DController.GetGeometrySourceSummariesByCountyIdsAsync(System.Collections.Generic.List_int_,int,System.Threading.CancellationToken).countyIds'></a>
+
+`countyIds` [System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')
+
+The identifiers of the county polygon parts, never county codes; between 1 and [MaximumGeometrySourceCountCountyCount](DiGi.GIS.WebAPI.Constants.md#DiGi.GIS.WebAPI.Constants.Building2D.MaximumGeometrySourceCountCountyCount 'DiGi\.GIS\.WebAPI\.Constants\.Building2D\.MaximumGeometrySourceCountCountyCount')\.
+
+<a name='DiGi.GIS.WebAPI.Classes.Building2DController.GetGeometrySourceSummariesByCountyIdsAsync(System.Collections.Generic.List_int_,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the execution of the command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.GIS.WebAPI.Classes.Building2DController.GetGeometrySourceSummariesByCountyIdsAsync(System.Collections.Generic.List_int_,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The cancellation token to observe\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The counts per county part, ordered by part; 400 when the parameters are not valid, 503 when the database is temporarily unavailable, 500 when the counts cannot be read\.
+
 <a name='DiGi.GIS.WebAPI.Classes.Building2DController.GetItemByIdAsync(long,System.Nullable_int_,System.Threading.CancellationToken)'></a>
 
 ## Building2DController\.GetItemByIdAsync\(long, Nullable\<int\>, CancellationToken\) Method
@@ -2534,6 +2569,124 @@ The cancellation token to observe\.
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 A task that represents the asynchronous operation\.
+
+<a name='DiGi.GIS.WebAPI.Classes.Building2DGeometrySourceCountResult'></a>
+
+## Building2DGeometrySourceCountResult Class
+
+How many buildings of one county polygon part have a footprint from each geometry source \(DiGi\-Organization/DiGi\.GIS\.WebAPI\#110\)\.
+
+The sources are keyed by the name of the [DiGi\.GIS\.Enums\.BuildingGeometrySource](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.enums.buildinggeometrysource 'DiGi\.GIS\.Enums\.BuildingGeometrySource') value, so the answer reads without the enum. [Counts](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.Building2DGeometrySourceCountResult.Counts 'DiGi\.GIS\.WebAPI\.Classes\.Building2DGeometrySourceCountResult\.Counts') and [NotLoadedCount](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.Building2DGeometrySourceCountResult.NotLoadedCount 'DiGi\.GIS\.WebAPI\.Classes\.Building2DGeometrySourceCountResult\.NotLoadedCount') add up to the buildings stored for the part.
+
+```csharp
+public class Building2DGeometrySourceCountResult : DiGi.Core.Classes.SerializableResult
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [DiGi\.Core\.Classes\.Object](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.object 'DiGi\.Core\.Classes\.Object') → [DiGi\.Core\.Classes\.SerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.serializableobject 'DiGi\.Core\.Classes\.SerializableObject') → [DiGi\.Core\.Classes\.SerializableResult](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.serializableresult 'DiGi\.Core\.Classes\.SerializableResult') → Building2DGeometrySourceCountResult
+### Constructors
+
+<a name='DiGi.GIS.WebAPI.Classes.Building2DGeometrySourceCountResult.Building2DGeometrySourceCountResult(DiGi.GIS.WebAPI.Classes.Building2DGeometrySourceCountResult)'></a>
+
+## Building2DGeometrySourceCountResult\(Building2DGeometrySourceCountResult\) Constructor
+
+Initializes a new instance of the [Building2DGeometrySourceCountResult](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.Building2DGeometrySourceCountResult 'DiGi\.GIS\.WebAPI\.Classes\.Building2DGeometrySourceCountResult') class by copying an existing one\.
+
+```csharp
+public Building2DGeometrySourceCountResult(DiGi.GIS.WebAPI.Classes.Building2DGeometrySourceCountResult? building2DGeometrySourceCountResult);
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Classes.Building2DGeometrySourceCountResult.Building2DGeometrySourceCountResult(DiGi.GIS.WebAPI.Classes.Building2DGeometrySourceCountResult).building2DGeometrySourceCountResult'></a>
+
+`building2DGeometrySourceCountResult` [Building2DGeometrySourceCountResult](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.Building2DGeometrySourceCountResult 'DiGi\.GIS\.WebAPI\.Classes\.Building2DGeometrySourceCountResult')
+
+The [Building2DGeometrySourceCountResult](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.Building2DGeometrySourceCountResult 'DiGi\.GIS\.WebAPI\.Classes\.Building2DGeometrySourceCountResult') to copy from\.
+
+<a name='DiGi.GIS.WebAPI.Classes.Building2DGeometrySourceCountResult.Building2DGeometrySourceCountResult(int,System.Collections.Generic.IReadOnlyDictionary_string,long_,long)'></a>
+
+## Building2DGeometrySourceCountResult\(int, IReadOnlyDictionary\<string,long\>, long\) Constructor
+
+Initializes a new instance of the [Building2DGeometrySourceCountResult](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.Building2DGeometrySourceCountResult 'DiGi\.GIS\.WebAPI\.Classes\.Building2DGeometrySourceCountResult') class\.
+
+```csharp
+public Building2DGeometrySourceCountResult(int countyId, System.Collections.Generic.IReadOnlyDictionary<string,long>? counts, long notLoadedCount);
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Classes.Building2DGeometrySourceCountResult.Building2DGeometrySourceCountResult(int,System.Collections.Generic.IReadOnlyDictionary_string,long_,long).countyId'></a>
+
+`countyId` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The identifier of the county polygon part counted\.
+
+<a name='DiGi.GIS.WebAPI.Classes.Building2DGeometrySourceCountResult.Building2DGeometrySourceCountResult(int,System.Collections.Generic.IReadOnlyDictionary_string,long_,long).counts'></a>
+
+`counts` [System\.Collections\.Generic\.IReadOnlyDictionary&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')
+
+The number of buildings of each geometry source, keyed by the name of the source\.
+
+<a name='DiGi.GIS.WebAPI.Classes.Building2DGeometrySourceCountResult.Building2DGeometrySourceCountResult(int,System.Collections.Generic.IReadOnlyDictionary_string,long_,long).notLoadedCount'></a>
+
+`notLoadedCount` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The number of buildings that hold no geometry source\.
+
+<a name='DiGi.GIS.WebAPI.Classes.Building2DGeometrySourceCountResult.Building2DGeometrySourceCountResult(System.Text.Json.Nodes.JsonObject)'></a>
+
+## Building2DGeometrySourceCountResult\(JsonObject\) Constructor
+
+Initializes a new instance of the [Building2DGeometrySourceCountResult](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.Building2DGeometrySourceCountResult 'DiGi\.GIS\.WebAPI\.Classes\.Building2DGeometrySourceCountResult') class from a [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')\.
+
+```csharp
+public Building2DGeometrySourceCountResult(System.Text.Json.Nodes.JsonObject? jsonObject);
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Classes.Building2DGeometrySourceCountResult.Building2DGeometrySourceCountResult(System.Text.Json.Nodes.JsonObject).jsonObject'></a>
+
+`jsonObject` [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')
+
+The [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject') containing the serialized data\.
+### Properties
+
+<a name='DiGi.GIS.WebAPI.Classes.Building2DGeometrySourceCountResult.Counts'></a>
+
+## Building2DGeometrySourceCountResult\.Counts Property
+
+Gets the number of buildings of each geometry source, keyed by the name of the [DiGi\.GIS\.Enums\.BuildingGeometrySource](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.enums.buildinggeometrysource 'DiGi\.GIS\.Enums\.BuildingGeometrySource') value\. Every source has an entry, zero included\.
+
+```csharp
+public System.Collections.Generic.Dictionary<string,long> Counts { get; }
+```
+
+#### Property Value
+[System\.Collections\.Generic\.Dictionary&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2 'System\.Collections\.Generic\.Dictionary\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2 'System\.Collections\.Generic\.Dictionary\`2')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2 'System\.Collections\.Generic\.Dictionary\`2')
+
+<a name='DiGi.GIS.WebAPI.Classes.Building2DGeometrySourceCountResult.CountyId'></a>
+
+## Building2DGeometrySourceCountResult\.CountyId Property
+
+Gets the identifier of the county polygon part counted\.
+
+```csharp
+public int CountyId { get; }
+```
+
+#### Property Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.GIS.WebAPI.Classes.Building2DGeometrySourceCountResult.NotLoadedCount'></a>
+
+## Building2DGeometrySourceCountResult\.NotLoadedCount Property
+
+Gets the number of buildings that hold no geometry source: not yet backfilled, or stored from a source that states none\.
+
+```csharp
+public long NotLoadedCount { get; }
+```
+
+#### Property Value
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
 
 <a name='DiGi.GIS.WebAPI.Classes.Building2DReferencesByPagingParameter'></a>
 

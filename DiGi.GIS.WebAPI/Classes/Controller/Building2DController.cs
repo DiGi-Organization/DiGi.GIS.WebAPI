@@ -175,6 +175,64 @@ namespace DiGi.GIS.WebAPI.Classes
             return Content(System.Text.Json.JsonSerializer.Serialize(result), "application/json");
         }
 
+        /// <summary>
+        /// Counts, per county polygon part, the buildings of each footprint geometry source (DiGi-Organization/DiGi.GIS.WebAPI#110).
+        /// <para>A part holding no building, an unknown one included, has no entry, so a request naming only such parts is answered with an empty list. A source not stored yet is counted in <see cref="Building2DGeometrySourceCountResult.NotLoadedCount"/>.</para>
+        /// </summary>
+        /// <param name="countyIds">The identifiers of the county polygon parts, never county codes; between 1 and <see cref="Constants.Building2D.MaximumGeometrySourceCountCountyCount"/>.</param>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The cancellation token to observe.</param>
+        /// <returns>The counts per county part, ordered by part; 400 when the parameters are not valid, 503 when the database is temporarily unavailable, 500 when the counts cannot be read.</returns>
+        [HttpGet("geometrysourcesummariesbycountyids", Name = $"{nameof(Building2DController)}_{nameof(GetGeometrySourceSummariesByCountyIdsAsync)}")]
+        [ApiExplorerSettings(IgnoreApi = false)]
+        [ProducesResponseType(typeof(List<Building2DGeometrySourceCountResult>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> GetGeometrySourceSummariesByCountyIdsAsync([BindRequired, FromQuery(Name = "countyids")] List<int>? countyIds, [Minimum(0), FromQuery(Name = "commandtimeout")] int commandTimeout = 600, CancellationToken cancellationToken = default)
+        {
+            Serilog.Modify.Log("{Type}:{Name} started for {CountyCount} county parts", nameof(Building2DController), nameof(GetGeometrySourceSummariesByCountyIdsAsync), countyIds?.Count ?? 0);
+
+            if (commandTimeout < 0)
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "CommandTimeout cannot be negative");
+                return BadRequest();
+            }
+
+            if (countyIds is null || countyIds.Count == 0 || countyIds.Count > Constants.Building2D.MaximumGeometrySourceCountCountyCount || countyIds.Any(x => x <= 0))
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "CountyIds must hold between 1 and {Maximum} positive identifiers", Constants.Building2D.MaximumGeometrySourceCountCountyCount);
+                return BadRequest();
+            }
+
+            if (building2DPostgreSQLConverter is null)
+            {
+                return BadRequest();
+            }
+
+            // Null is a failure to read, never "nothing stored" - an empty list says that.
+            List<Building2DGeometrySourceCountResult>? building2DGeometrySourceCountResults = (await building2DPostgreSQLConverter.GetGeometrySourceSummariesByCountyIdsAsync(countyIds, commandTimeout, cancellationToken)).Building2DGeometrySourceCountResults();
+            if (building2DGeometrySourceCountResults is null)
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "Building2D geometry source counts could not be read");
+                return StatusCode(500, "Building2D geometry source counts could not be read.");
+            }
+
+            if (building2DGeometrySourceCountResults.Count == 0)
+            {
+                return Content("[]", "application/json");
+            }
+
+            string? json = Core.Convert.ToSystem_String(building2DGeometrySourceCountResults);
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "{Count} geometry source counts could not be serialized", building2DGeometrySourceCountResults.Count);
+                return StatusCode(500, "Building2D geometry source counts could not be serialized.");
+            }
+
+            return Content(json, "application/json");
+        }
+
         /// <summary> Asynchronously retrieves a building 2D reference by its unique identifier and an optional county identifier. </summary>
         /// <param name="id">The unique identifier of the building.</param>
         /// <param name="countyId">An optional integer representing the county identifier used to filter the search.</param>
