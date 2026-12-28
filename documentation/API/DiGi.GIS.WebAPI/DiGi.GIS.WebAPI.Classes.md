@@ -7345,7 +7345,9 @@ The converter used for handling EPW file operations within the PostgreSQL databa
 
 ## EPWFileController\.GetEPWFileAsync\(double, double, CancellationToken\) Method
 
-Asynchronously retrieves the closest EPWFile to the given coordinate \(x, y\)\.
+Asynchronously retrieves the closest EPWFile to the given coordinate \(x, y\) whose licence allows passing it on\.
+
+A nearer station whose file may not be redistributed is stepped over ([DiGi\.EPW\.Query\.IsRedistributable\(DiGi\.EPW\.Classes\.EPWFile\)](https://learn.microsoft.com/en-us/dotnet/api/digi.epw.query.isredistributable#digi-epw-query-isredistributable(digi-epw-classes-epwfile) 'DiGi\.EPW\.Query\.IsRedistributable\(DiGi\.EPW\.Classes\.EPWFile\)'), DiGi.GIS.WebAPI#116), so the answer can differ from the station a calculation on the server uses.
 
 The response header `DiGi-EPWFile-Id` ([EPWFileId](DiGi.GIS.WebAPI.Constants.md#DiGi.GIS.WebAPI.Constants.Header.EPWFileId 'DiGi\.GIS\.WebAPI\.Constants\.Header\.EPWFileId')) carries the id of the `epw_file` row the body holds, as an invariant integer, so a client can name the weather source of a stored solar radiation summary. The body is unchanged.
 
@@ -7384,6 +7386,8 @@ Asynchronously retrieves the EPW file of one `epw_file` row, addressed by its id
 
 The by-id counterpart of [GetEPWFileAsync\(double, double, CancellationToken\)](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.EPWFileController.GetEPWFileAsync(double,double,System.Threading.CancellationToken) 'DiGi\.GIS\.WebAPI\.Classes\.EPWFileController\.GetEPWFileAsync\(double, double, System\.Threading\.CancellationToken\)'): the same body and the same `DiGi-EPWFile-Id` header ([EPWFileId](DiGi.GIS.WebAPI.Constants.md#DiGi.GIS.WebAPI.Constants.Header.EPWFileId 'DiGi\.GIS\.WebAPI\.Constants\.Header\.EPWFileId')). A client that picked a station from [GetEPWFileLocationsAsync\(int, CancellationToken\)](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.EPWFileController.GetEPWFileLocationsAsync(int,System.Threading.CancellationToken) 'DiGi\.GIS\.WebAPI\.Classes\.EPWFileController\.GetEPWFileLocationsAsync\(int, System\.Threading\.CancellationToken\)') reads each station it uses once, by id, instead of resolving the location of every building (DiGi.GIS.WebAPI#93). The id is bound nullable, so an omitted one is refused rather than read as 0 (`Coding - WebAPI Contracts.md` §2).
 
+A file whose licence does not allow passing it on is refused with HTTP 403 ([DiGi\.EPW\.Query\.IsRedistributable\(DiGi\.EPW\.Classes\.EPWFile\)](https://learn.microsoft.com/en-us/dotnet/api/digi.epw.query.isredistributable#digi-epw-query-isredistributable(digi-epw-classes-epwfile) 'DiGi\.EPW\.Query\.IsRedistributable\(DiGi\.EPW\.Classes\.EPWFile\)'), DiGi.GIS.WebAPI#116).
+
 ```csharp
 public System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> GetEPWFileByIdAsync(System.Nullable<int> id, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
 ```
@@ -7409,15 +7413,17 @@ A cancellation token that can be used by the caller to cancel the asynchronous o
 
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
-A task that represents the asynchronous operation\. 200 with the [DiGi\.EPW\.Classes\.EPWFile](https://learn.microsoft.com/en-us/dotnet/api/digi.epw.classes.epwfile 'DiGi\.EPW\.Classes\.EPWFile'); 400 for a missing or non\-positive id or a negative timeout; 404 when no row has the id or the table does not exist; 503 for a transient database failure; or 500\.
+A task that represents the asynchronous operation\. 200 with the [DiGi\.EPW\.Classes\.EPWFile](https://learn.microsoft.com/en-us/dotnet/api/digi.epw.classes.epwfile 'DiGi\.EPW\.Classes\.EPWFile'); 400 for a missing or non\-positive id or a negative timeout; 403 when the licence of the file does not allow passing it on; 404 when no row has the id or the table does not exist; 503 for a transient database failure; or 500\.
 
 <a name='DiGi.GIS.WebAPI.Classes.EPWFileController.GetEPWFileLocationsAsync(int,System.Threading.CancellationToken)'></a>
 
 ## EPWFileController\.GetEPWFileLocationsAsync\(int, CancellationToken\) Method
 
-Asynchronously retrieves the id and location of every EPW station, without the weather files\.
+Asynchronously retrieves the id and location of every EPW station whose file may be passed on, without the weather files\.
 
-A client positioning many buildings picks each one's station in memory from this list - the smallest planar distance, as [GetEPWFileAsync\(double, double, CancellationToken\)](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.EPWFileController.GetEPWFileAsync(double,double,System.Threading.CancellationToken) 'DiGi\.GIS\.WebAPI\.Classes\.EPWFileController\.GetEPWFileAsync\(double, double, System\.Threading\.CancellationToken\)') and the server-side solar solve pick it (`Query.NearestEPWFileId`) - and then reads only the stations it uses with [GetEPWFileByIdAsync\(Nullable&lt;int&gt;, int, CancellationToken\)](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.EPWFileController.GetEPWFileByIdAsync(System.Nullable_int_,int,System.Threading.CancellationToken) 'DiGi\.GIS\.WebAPI\.Classes\.EPWFileController\.GetEPWFileByIdAsync\(System\.Nullable\<int\>, int, System\.Threading\.CancellationToken\)') (DiGi.GIS.WebAPI#93). Open to every visitor, like the by-location read.
+A station whose file [GetEPWFileByIdAsync\(Nullable&lt;int&gt;, int, CancellationToken\)](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.EPWFileController.GetEPWFileByIdAsync(System.Nullable_int_,int,System.Threading.CancellationToken) 'DiGi\.GIS\.WebAPI\.Classes\.EPWFileController\.GetEPWFileByIdAsync\(System\.Nullable\<int\>, int, System\.Threading\.CancellationToken\)') refuses is left out, so a client picks one it can read (DiGi.GIS.WebAPI#116).
+
+A client positioning many buildings picks each one's station in memory from this list - the smallest planar distance, as [GetEPWFileAsync\(double, double, CancellationToken\)](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.EPWFileController.GetEPWFileAsync(double,double,System.Threading.CancellationToken) 'DiGi\.GIS\.WebAPI\.Classes\.EPWFileController\.GetEPWFileAsync\(double, double, System\.Threading\.CancellationToken\)') picks it (`Query.NearestEPWFileId`) - and then reads only the stations it uses with [GetEPWFileByIdAsync\(Nullable&lt;int&gt;, int, CancellationToken\)](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.EPWFileController.GetEPWFileByIdAsync(System.Nullable_int_,int,System.Threading.CancellationToken) 'DiGi\.GIS\.WebAPI\.Classes\.EPWFileController\.GetEPWFileByIdAsync\(System\.Nullable\<int\>, int, System\.Threading\.CancellationToken\)') (DiGi.GIS.WebAPI#93). Open to every visitor, like the by-location read.
 
 ```csharp
 public System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> GetEPWFileLocationsAsync(int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
@@ -7438,7 +7444,7 @@ A cancellation token that can be used by the caller to cancel the asynchronous o
 
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
-A task that represents the asynchronous operation\. 200 with the JSON list of [DiGi\.GIS\.PostgreSQL\.Classes\.EPWFileLocationResult](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.postgresql.classes.epwfilelocationresult 'DiGi\.GIS\.PostgreSQL\.Classes\.EPWFileLocationResult') in id order \(empty when no station is stored\); 400 for a negative timeout; 404 when the table does not exist; 503 for a transient database failure; or 500\.
+A task that represents the asynchronous operation\. 200 with the JSON list of [DiGi\.GIS\.PostgreSQL\.Classes\.EPWFileLocationResult](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.postgresql.classes.epwfilelocationresult 'DiGi\.GIS\.PostgreSQL\.Classes\.EPWFileLocationResult') in id order \(empty when no stored file may be passed on\); 400 for a negative timeout; 404 when the table does not exist; 503 for a transient database failure; or 500\.
 
 <a name='DiGi.GIS.WebAPI.Classes.EPWFileController.UpdateItemsAsync(System.Text.Json.Nodes.JsonArray,string,System.Threading.CancellationToken)'></a>
 

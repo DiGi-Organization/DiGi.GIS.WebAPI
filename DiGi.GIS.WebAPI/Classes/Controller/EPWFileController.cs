@@ -1,3 +1,4 @@
+using DiGi.EPW;
 using DiGi.EPW.Classes;
 using DiGi.GIS.PostgreSQL.Classes;
 using DiGi.WebAPI.Classes;
@@ -113,7 +114,8 @@ namespace DiGi.GIS.WebAPI.Classes
         }
 
         /// <summary>
-        /// Asynchronously retrieves the closest EPWFile to the given coordinate (x, y).
+        /// Asynchronously retrieves the closest EPWFile to the given coordinate (x, y) whose licence allows passing it on.
+        /// <para>A nearer station whose file may not be redistributed is stepped over (<see cref="EPW.Query.IsRedistributable(EPWFile?)"/>, DiGi.GIS.WebAPI#116), so the answer can differ from the station a calculation on the server uses.</para>
         /// <para>The response header <c>DiGi-EPWFile-Id</c> (<see cref="Constants.Header.EPWFileId"/>) carries the id of the <c>epw_file</c> row the body holds, as an invariant integer, so a client can name the weather source of a stored solar radiation summary. The body is unchanged.</para>
         /// </summary>
         /// <param name="x">The X coordinate (longitude).</param>
@@ -140,7 +142,7 @@ namespace DiGi.GIS.WebAPI.Classes
 
             try
             {
-                (int Id, EPWFile EPWFile)? ePWFileWithId = await ePWFilePostgreSQLConverter.GetEPWFileWithIdAsync(x, y, cancellationToken: cancellationToken);
+                (int Id, EPWFile EPWFile)? ePWFileWithId = await ePWFilePostgreSQLConverter.GetRedistributableEPWFileWithIdAsync(x, y, cancellationToken: cancellationToken);
                 if (ePWFileWithId is null)
                 {
                     Serilog.Modify.Log("No EPWFile found for coordinates: X={X}, Y={Y}", x, y);
@@ -177,15 +179,17 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <summary>
         /// Asynchronously retrieves the EPW file of one <c>epw_file</c> row, addressed by its id.
         /// <para>The by-id counterpart of <see cref="GetEPWFileAsync"/>: the same body and the same <c>DiGi-EPWFile-Id</c> header (<see cref="Constants.Header.EPWFileId"/>). A client that picked a station from <see cref="GetEPWFileLocationsAsync"/> reads each station it uses once, by id, instead of resolving the location of every building (DiGi.GIS.WebAPI#93). The id is bound nullable, so an omitted one is refused rather than read as 0 (<c>Coding - WebAPI Contracts.md</c> §2).</para>
+        /// <para>A file whose licence does not allow passing it on is refused with HTTP 403 (<see cref="EPW.Query.IsRedistributable(EPWFile?)"/>, DiGi.GIS.WebAPI#116).</para>
         /// </summary>
         /// <param name="id">The id of the <c>epw_file</c> row.</param>
         /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout; a negative value is refused with HTTP 400. Defaults to 30 seconds.</param>
         /// <param name="cancellationToken">A cancellation token that can be used by the caller to cancel the asynchronous operation.</param>
-        /// <returns>A task that represents the asynchronous operation. 200 with the <see cref="EPWFile"/>; 400 for a missing or non-positive id or a negative timeout; 404 when no row has the id or the table does not exist; 503 for a transient database failure; or 500.</returns>
+        /// <returns>A task that represents the asynchronous operation. 200 with the <see cref="EPWFile"/>; 400 for a missing or non-positive id or a negative timeout; 403 when the licence of the file does not allow passing it on; 404 when no row has the id or the table does not exist; 503 for a transient database failure; or 500.</returns>
         [HttpGet("itembyid", Name = $"{nameof(EPWFileController)}_{nameof(GetEPWFileByIdAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [ProducesResponseType(typeof(EPWFile), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(string), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -238,6 +242,12 @@ namespace DiGi.GIS.WebAPI.Classes
                 return NotFound();
             }
 
+            if (!ePWFile.IsRedistributable())
+            {
+                Serilog.Modify.Log("{Type}:{Name} refused row {Id}: the licence of the file does not allow passing it on", nameof(EPWFileController), nameof(GetEPWFileByIdAsync), id.Value);
+                return StatusCode(403, "The licence of this weather file does not allow passing it on");
+            }
+
             string? json = ePWFile.ToJsonObject()?.ToJsonString();
             if (string.IsNullOrWhiteSpace(json))
             {
@@ -251,12 +261,13 @@ namespace DiGi.GIS.WebAPI.Classes
         }
 
         /// <summary>
-        /// Asynchronously retrieves the id and location of every EPW station, without the weather files.
-        /// <para>A client positioning many buildings picks each one's station in memory from this list - the smallest planar distance, as <see cref="GetEPWFileAsync"/> and the server-side solar solve pick it (<c>Query.NearestEPWFileId</c>) - and then reads only the stations it uses with <see cref="GetEPWFileByIdAsync"/> (DiGi.GIS.WebAPI#93). Open to every visitor, like the by-location read.</para>
+        /// Asynchronously retrieves the id and location of every EPW station whose file may be passed on, without the weather files.
+        /// <para>A station whose file <see cref="GetEPWFileByIdAsync"/> refuses is left out, so a client picks one it can read (DiGi.GIS.WebAPI#116).</para>
+        /// <para>A client positioning many buildings picks each one's station in memory from this list - the smallest planar distance, as <see cref="GetEPWFileAsync"/> picks it (<c>Query.NearestEPWFileId</c>) - and then reads only the stations it uses with <see cref="GetEPWFileByIdAsync"/> (DiGi.GIS.WebAPI#93). Open to every visitor, like the by-location read.</para>
         /// </summary>
         /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout; a negative value is refused with HTTP 400. Defaults to 30 seconds.</param>
         /// <param name="cancellationToken">A cancellation token that can be used by the caller to cancel the asynchronous operation.</param>
-        /// <returns>A task that represents the asynchronous operation. 200 with the JSON list of <see cref="EPWFileLocationResult"/> in id order (empty when no station is stored); 400 for a negative timeout; 404 when the table does not exist; 503 for a transient database failure; or 500.</returns>
+        /// <returns>A task that represents the asynchronous operation. 200 with the JSON list of <see cref="EPWFileLocationResult"/> in id order (empty when no stored file may be passed on); 400 for a negative timeout; 404 when the table does not exist; 503 for a transient database failure; or 500.</returns>
         [HttpGet("locations", Name = $"{nameof(EPWFileController)}_{nameof(GetEPWFileLocationsAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [ProducesResponseType(typeof(List<EPWFileLocationResult>), StatusCodes.Status200OK)]
@@ -277,7 +288,7 @@ namespace DiGi.GIS.WebAPI.Classes
             List<(int Id, double X, double Y)>? ePWFileLocations;
             try
             {
-                ePWFileLocations = await ePWFilePostgreSQLConverter.GetEPWFileLocationsAsync(commandTimeout, cancellationToken);
+                ePWFileLocations = await ePWFilePostgreSQLConverter.GetRedistributableEPWFileLocationsAsync(commandTimeout, cancellationToken);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
