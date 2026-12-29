@@ -7162,6 +7162,244 @@ protected System.Threading.Tasks.Task<bool> ExecuteAsync(System.Collections.Gene
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')
 
+<a name='DiGi.GIS.WebAPI.Classes.CallerUsage'></a>
+
+## CallerUsage Class
+
+What one caller read from one route between two moments\.
+
+```csharp
+public sealed class CallerUsage
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → CallerUsage
+### Constructors
+
+<a name='DiGi.GIS.WebAPI.Classes.CallerUsage.CallerUsage(string,string,long,long,System.DateTimeOffset)'></a>
+
+## CallerUsage\(string, string, long, long, DateTimeOffset\) Constructor
+
+Initializes a new instance of the [CallerUsage](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.CallerUsage 'DiGi\.GIS\.WebAPI\.Classes\.CallerUsage') class\.
+
+```csharp
+public CallerUsage(string caller, string route, long requests, long bytes, System.DateTimeOffset since);
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Classes.CallerUsage.CallerUsage(string,string,long,long,System.DateTimeOffset).caller'></a>
+
+`caller` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The account, or how the caller is known when no account is named\.
+
+<a name='DiGi.GIS.WebAPI.Classes.CallerUsage.CallerUsage(string,string,long,long,System.DateTimeOffset).route'></a>
+
+`route` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The route template\.
+
+<a name='DiGi.GIS.WebAPI.Classes.CallerUsage.CallerUsage(string,string,long,long,System.DateTimeOffset).requests'></a>
+
+`requests` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The number of requests\.
+
+<a name='DiGi.GIS.WebAPI.Classes.CallerUsage.CallerUsage(string,string,long,long,System.DateTimeOffset).bytes'></a>
+
+`bytes` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The number of response bytes, before compression\.
+
+<a name='DiGi.GIS.WebAPI.Classes.CallerUsage.CallerUsage(string,string,long,long,System.DateTimeOffset).since'></a>
+
+`since` [System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')
+
+The moment counting began\.
+### Properties
+
+<a name='DiGi.GIS.WebAPI.Classes.CallerUsage.Bytes'></a>
+
+## CallerUsage\.Bytes Property
+
+Gets the number of response bytes, before compression\.
+
+```csharp
+public long Bytes { get; }
+```
+
+#### Property Value
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+<a name='DiGi.GIS.WebAPI.Classes.CallerUsage.Caller'></a>
+
+## CallerUsage\.Caller Property
+
+Gets the account, or how the caller is known when no account is named\.
+
+```csharp
+public string Caller { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.GIS.WebAPI.Classes.CallerUsage.Requests'></a>
+
+## CallerUsage\.Requests Property
+
+Gets the number of requests\.
+
+```csharp
+public long Requests { get; }
+```
+
+#### Property Value
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+<a name='DiGi.GIS.WebAPI.Classes.CallerUsage.Route'></a>
+
+## CallerUsage\.Route Property
+
+Gets the route template\.
+
+```csharp
+public string Route { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.GIS.WebAPI.Classes.CallerUsage.Since'></a>
+
+## CallerUsage\.Since Property
+
+Gets the moment counting began\.
+
+```csharp
+public System.DateTimeOffset Since { get; }
+```
+
+#### Property Value
+[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')
+
+<a name='DiGi.GIS.WebAPI.Classes.CallerUsageCounter'></a>
+
+## CallerUsageCounter Class
+
+Totals what each caller reads from the GIS routes\. The totals are handed out once a period, at the change of the UTC day and at shutdown, to be written to the log\. It refuses nothing \(DiGi\-Organization/DiGi\.GIS\.WebAPI\#117\)\.
+
+```csharp
+public sealed class CallerUsageCounter : Microsoft.Extensions.Hosting.IHostedService
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → CallerUsageCounter
+
+Implements [Microsoft\.Extensions\.Hosting\.IHostedService](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.hosting.ihostedservice 'Microsoft\.Extensions\.Hosting\.IHostedService')
+### Constructors
+
+<a name='DiGi.GIS.WebAPI.Classes.CallerUsageCounter.CallerUsageCounter(System.TimeSpan)'></a>
+
+## CallerUsageCounter\(TimeSpan\) Constructor
+
+Initializes a new instance of the [CallerUsageCounter](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.CallerUsageCounter 'DiGi\.GIS\.WebAPI\.Classes\.CallerUsageCounter') class\.
+
+```csharp
+public CallerUsageCounter(System.TimeSpan period);
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Classes.CallerUsageCounter.CallerUsageCounter(System.TimeSpan).period'></a>
+
+`period` [System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+How long totals are gathered before they are handed out\.
+### Methods
+
+<a name='DiGi.GIS.WebAPI.Classes.CallerUsageCounter.Add(string,string,long,System.DateTimeOffset)'></a>
+
+## CallerUsageCounter\.Add\(string, string, long, DateTimeOffset\) Method
+
+Counts one request\.
+
+```csharp
+public System.Collections.Generic.List<DiGi.GIS.WebAPI.Classes.CallerUsage> Add(string caller, string route, long bytes, System.DateTimeOffset dateTimeOffset);
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Classes.CallerUsageCounter.Add(string,string,long,System.DateTimeOffset).caller'></a>
+
+`caller` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The account, or how the caller is known when no account is named\.
+
+<a name='DiGi.GIS.WebAPI.Classes.CallerUsageCounter.Add(string,string,long,System.DateTimeOffset).route'></a>
+
+`route` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The route template\.
+
+<a name='DiGi.GIS.WebAPI.Classes.CallerUsageCounter.Add(string,string,long,System.DateTimeOffset).bytes'></a>
+
+`bytes` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The number of response bytes\.
+
+<a name='DiGi.GIS.WebAPI.Classes.CallerUsageCounter.Add(string,string,long,System.DateTimeOffset).dateTimeOffset'></a>
+
+`dateTimeOffset` [System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')
+
+The moment of the request\.
+
+#### Returns
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[CallerUsage](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.CallerUsage 'DiGi\.GIS\.WebAPI\.Classes\.CallerUsage')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
+The totals of the period that ended before this request, which this request is not part of; empty while the period lasts\.
+
+<a name='DiGi.GIS.WebAPI.Classes.CallerUsageCounter.Take()'></a>
+
+## CallerUsageCounter\.Take\(\) Method
+
+Hands out the totals gathered so far and starts again from nothing\.
+
+```csharp
+public System.Collections.Generic.List<DiGi.GIS.WebAPI.Classes.CallerUsage> Take();
+```
+
+#### Returns
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[CallerUsage](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.CallerUsage 'DiGi\.GIS\.WebAPI\.Classes\.CallerUsage')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
+One entry for each caller and route\.
+
+<a name='DiGi.GIS.WebAPI.Classes.CallerUsageFilter'></a>
+
+## CallerUsageFilter Class
+
+Counts the requests and response bytes of every route of the controllers of this assembly, per caller\. It changes no response and refuses nothing \(DiGi\-Organization/DiGi\.GIS\.WebAPI\#117\)\.
+
+```csharp
+public sealed class CallerUsageFilter : Microsoft.AspNetCore.Mvc.Filters.IAsyncResourceFilter, Microsoft.AspNetCore.Mvc.Filters.IFilterMetadata
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → CallerUsageFilter
+
+Implements [Microsoft\.AspNetCore\.Mvc\.Filters\.IAsyncResourceFilter](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.filters.iasyncresourcefilter 'Microsoft\.AspNetCore\.Mvc\.Filters\.IAsyncResourceFilter'), [Microsoft\.AspNetCore\.Mvc\.Filters\.IFilterMetadata](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.filters.ifiltermetadata 'Microsoft\.AspNetCore\.Mvc\.Filters\.IFilterMetadata')
+### Constructors
+
+<a name='DiGi.GIS.WebAPI.Classes.CallerUsageFilter.CallerUsageFilter(DiGi.WebAPI.Classes.ClientAddressOptions)'></a>
+
+## CallerUsageFilter\(ClientAddressOptions\) Constructor
+
+Initializes a new instance of the [CallerUsageFilter](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.CallerUsageFilter 'DiGi\.GIS\.WebAPI\.Classes\.CallerUsageFilter') class\.
+
+```csharp
+public CallerUsageFilter(DiGi.WebAPI.Classes.ClientAddressOptions clientAddressOptions);
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Classes.CallerUsageFilter.CallerUsageFilter(DiGi.WebAPI.Classes.ClientAddressOptions).clientAddressOptions'></a>
+
+`clientAddressOptions` [DiGi\.WebAPI\.Classes\.ClientAddressOptions](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.classes.clientaddressoptions 'DiGi\.WebAPI\.Classes\.ClientAddressOptions')
+
+Whose word about the address of a caller is taken\.
+
 <a name='DiGi.GIS.WebAPI.Classes.ColumnsByCategoriesParameter'></a>
 
 ## ColumnsByCategoriesParameter Class
@@ -7303,6 +7541,403 @@ public System.Collections.Generic.IEnumerable<int> AdministrativeAreal2DIds { ge
 
 #### Property Value
 [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+<a name='DiGi.GIS.WebAPI.Classes.CountingStream'></a>
+
+## CountingStream Class
+
+Passes everything to another stream and counts the bytes written through it\. Disposing it leaves the other stream open\.
+
+```csharp
+public sealed class CountingStream : System.IO.Stream
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [System\.MarshalByRefObject](https://learn.microsoft.com/en-us/dotnet/api/system.marshalbyrefobject 'System\.MarshalByRefObject') → [System\.IO\.Stream](https://learn.microsoft.com/en-us/dotnet/api/system.io.stream 'System\.IO\.Stream') → CountingStream
+### Constructors
+
+<a name='DiGi.GIS.WebAPI.Classes.CountingStream.CountingStream(System.IO.Stream)'></a>
+
+## CountingStream\(Stream\) Constructor
+
+Initializes a new instance of the [CountingStream](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.CountingStream 'DiGi\.GIS\.WebAPI\.Classes\.CountingStream') class\.
+
+```csharp
+public CountingStream(System.IO.Stream stream);
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Classes.CountingStream.CountingStream(System.IO.Stream).stream'></a>
+
+`stream` [System\.IO\.Stream](https://learn.microsoft.com/en-us/dotnet/api/system.io.stream 'System\.IO\.Stream')
+
+The stream that receives the bytes\.
+### Properties
+
+<a name='DiGi.GIS.WebAPI.Classes.CountingStream.CanRead'></a>
+
+## CountingStream\.CanRead Property
+
+When overridden in a derived class, gets a value indicating whether the current stream supports reading\.
+
+```csharp
+public override bool CanRead { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.GIS.WebAPI.Classes.CountingStream.CanSeek'></a>
+
+## CountingStream\.CanSeek Property
+
+When overridden in a derived class, gets a value indicating whether the current stream supports seeking\.
+
+```csharp
+public override bool CanSeek { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.GIS.WebAPI.Classes.CountingStream.CanWrite'></a>
+
+## CountingStream\.CanWrite Property
+
+When overridden in a derived class, gets a value indicating whether the current stream supports writing\.
+
+```csharp
+public override bool CanWrite { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.GIS.WebAPI.Classes.CountingStream.Count'></a>
+
+## CountingStream\.Count Property
+
+Gets the number of bytes written through this stream\.
+
+```csharp
+public long Count { get; private set; }
+```
+
+#### Property Value
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+<a name='DiGi.GIS.WebAPI.Classes.CountingStream.Length'></a>
+
+## CountingStream\.Length Property
+
+When overridden in a derived class, gets the length in bytes of the stream\.
+
+```csharp
+public override long Length { get; }
+```
+
+#### Property Value
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+#### Exceptions
+
+[System\.NotSupportedException](https://learn.microsoft.com/en-us/dotnet/api/system.notsupportedexception 'System\.NotSupportedException')  
+A class derived from [Stream](https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/Stream 'https://docs\.microsoft\.com/en\-us/dotnet/csharp/language\-reference/keywords/Stream') does not support seeking\.
+
+[System\.ObjectDisposedException](https://learn.microsoft.com/en-us/dotnet/api/system.objectdisposedexception 'System\.ObjectDisposedException')  
+Methods were called after the stream was closed\.
+
+<a name='DiGi.GIS.WebAPI.Classes.CountingStream.Position'></a>
+
+## CountingStream\.Position Property
+
+When overridden in a derived class, gets or sets the position within the current stream\.
+
+```csharp
+public override long Position { get; set; }
+```
+
+#### Property Value
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+#### Exceptions
+
+[System\.IO\.IOException](https://learn.microsoft.com/en-us/dotnet/api/system.io.ioexception 'System\.IO\.IOException')  
+An I/O error occurs\.
+
+[System\.NotSupportedException](https://learn.microsoft.com/en-us/dotnet/api/system.notsupportedexception 'System\.NotSupportedException')  
+The stream does not support seeking\.
+
+[System\.ObjectDisposedException](https://learn.microsoft.com/en-us/dotnet/api/system.objectdisposedexception 'System\.ObjectDisposedException')  
+Methods were called after the stream was closed\.
+### Methods
+
+<a name='DiGi.GIS.WebAPI.Classes.CountingStream.Flush()'></a>
+
+## CountingStream\.Flush\(\) Method
+
+When overridden in a derived class, clears all buffers for this stream and causes any buffered data to be written to the underlying device\.
+
+```csharp
+public override void Flush();
+```
+
+#### Exceptions
+
+[System\.IO\.IOException](https://learn.microsoft.com/en-us/dotnet/api/system.io.ioexception 'System\.IO\.IOException')  
+An I/O error occurs\.
+
+<a name='DiGi.GIS.WebAPI.Classes.CountingStream.FlushAsync(System.Threading.CancellationToken)'></a>
+
+## CountingStream\.FlushAsync\(CancellationToken\) Method
+
+Asynchronously clears all buffers for this stream, causes any buffered data to be written to the underlying device, and monitors cancellation requests\.
+
+```csharp
+public override System.Threading.Tasks.Task FlushAsync(System.Threading.CancellationToken cancellationToken);
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Classes.CountingStream.FlushAsync(System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token to monitor for cancellation requests\. The default value is [System\.Threading\.CancellationToken\.None](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken.none 'System\.Threading\.CancellationToken\.None')\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')  
+A task that represents the asynchronous flush operation\.
+
+#### Exceptions
+
+[System\.ObjectDisposedException](https://learn.microsoft.com/en-us/dotnet/api/system.objectdisposedexception 'System\.ObjectDisposedException')  
+The stream has been disposed\.
+
+<a name='DiGi.GIS.WebAPI.Classes.CountingStream.Read(byte[],int,int)'></a>
+
+## CountingStream\.Read\(byte\[\], int, int\) Method
+
+When overridden in a derived class, reads a sequence of bytes from the current stream and advances the position within the stream by the number of bytes read\.
+
+```csharp
+public override int Read(byte[] buffer, int offset, int count);
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Classes.CountingStream.Read(byte[],int,int).buffer'></a>
+
+`buffer` [System\.Byte](https://learn.microsoft.com/en-us/dotnet/api/system.byte 'System\.Byte')[\[\]](https://learn.microsoft.com/en-us/dotnet/api/system.array 'System\.Array')
+
+An array of bytes\. When this method returns, the buffer contains the specified byte array with the values between [offset](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.CountingStream.Read(byte[],int,int).offset 'DiGi\.GIS\.WebAPI\.Classes\.CountingStream\.Read\(byte\[\], int, int\)\.offset') and \([offset](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.CountingStream.Read(byte[],int,int).offset 'DiGi\.GIS\.WebAPI\.Classes\.CountingStream\.Read\(byte\[\], int, int\)\.offset') \+ [count](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.CountingStream.Read(byte[],int,int).count 'DiGi\.GIS\.WebAPI\.Classes\.CountingStream\.Read\(byte\[\], int, int\)\.count') \- 1\) replaced by the bytes read from the current source\.
+
+<a name='DiGi.GIS.WebAPI.Classes.CountingStream.Read(byte[],int,int).offset'></a>
+
+`offset` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The zero\-based byte offset in [buffer](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.CountingStream.Read(byte[],int,int).buffer 'DiGi\.GIS\.WebAPI\.Classes\.CountingStream\.Read\(byte\[\], int, int\)\.buffer') at which to begin storing the data read from the current stream\.
+
+<a name='DiGi.GIS.WebAPI.Classes.CountingStream.Read(byte[],int,int).count'></a>
+
+`count` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The maximum number of bytes to be read from the current stream\.
+
+#### Returns
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')  
+The total number of bytes read into the buffer\. This can be less than the number of bytes requested if that many bytes are not currently available, or zero \(0\) if the end of the stream has been reached\.
+
+#### Exceptions
+
+[System\.ArgumentException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentexception 'System\.ArgumentException')  
+The sum of [offset](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.CountingStream.Read(byte[],int,int).offset 'DiGi\.GIS\.WebAPI\.Classes\.CountingStream\.Read\(byte\[\], int, int\)\.offset') and [count](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.CountingStream.Read(byte[],int,int).count 'DiGi\.GIS\.WebAPI\.Classes\.CountingStream\.Read\(byte\[\], int, int\)\.count') is larger than the buffer length\.
+
+[System\.ArgumentNullException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentnullexception 'System\.ArgumentNullException')  
+[buffer](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.CountingStream.Read(byte[],int,int).buffer 'DiGi\.GIS\.WebAPI\.Classes\.CountingStream\.Read\(byte\[\], int, int\)\.buffer') is [null](https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/null 'https://docs\.microsoft\.com/en\-us/dotnet/csharp/language\-reference/keywords/null')\.
+
+[System\.ArgumentOutOfRangeException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentoutofrangeexception 'System\.ArgumentOutOfRangeException')  
+[offset](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.CountingStream.Read(byte[],int,int).offset 'DiGi\.GIS\.WebAPI\.Classes\.CountingStream\.Read\(byte\[\], int, int\)\.offset') or [count](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.CountingStream.Read(byte[],int,int).count 'DiGi\.GIS\.WebAPI\.Classes\.CountingStream\.Read\(byte\[\], int, int\)\.count') is negative\.
+
+[System\.IO\.IOException](https://learn.microsoft.com/en-us/dotnet/api/system.io.ioexception 'System\.IO\.IOException')  
+An I/O error occurs\.
+
+[System\.NotSupportedException](https://learn.microsoft.com/en-us/dotnet/api/system.notsupportedexception 'System\.NotSupportedException')  
+The stream does not support reading\.
+
+[System\.ObjectDisposedException](https://learn.microsoft.com/en-us/dotnet/api/system.objectdisposedexception 'System\.ObjectDisposedException')  
+Methods were called after the stream was closed\.
+
+<a name='DiGi.GIS.WebAPI.Classes.CountingStream.Seek(long,System.IO.SeekOrigin)'></a>
+
+## CountingStream\.Seek\(long, SeekOrigin\) Method
+
+When overridden in a derived class, sets the position within the current stream\.
+
+```csharp
+public override long Seek(long offset, System.IO.SeekOrigin origin);
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Classes.CountingStream.Seek(long,System.IO.SeekOrigin).offset'></a>
+
+`offset` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+A byte offset relative to the [origin](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.CountingStream.Seek(long,System.IO.SeekOrigin).origin 'DiGi\.GIS\.WebAPI\.Classes\.CountingStream\.Seek\(long, System\.IO\.SeekOrigin\)\.origin') parameter\.
+
+<a name='DiGi.GIS.WebAPI.Classes.CountingStream.Seek(long,System.IO.SeekOrigin).origin'></a>
+
+`origin` [System\.IO\.SeekOrigin](https://learn.microsoft.com/en-us/dotnet/api/system.io.seekorigin 'System\.IO\.SeekOrigin')
+
+A value of type [System\.IO\.SeekOrigin](https://learn.microsoft.com/en-us/dotnet/api/system.io.seekorigin 'System\.IO\.SeekOrigin') indicating the reference point used to obtain the new position\.
+
+#### Returns
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')  
+The new position within the current stream\.
+
+#### Exceptions
+
+[System\.IO\.IOException](https://learn.microsoft.com/en-us/dotnet/api/system.io.ioexception 'System\.IO\.IOException')  
+An I/O error occurs\.
+
+[System\.NotSupportedException](https://learn.microsoft.com/en-us/dotnet/api/system.notsupportedexception 'System\.NotSupportedException')  
+The stream does not support seeking, such as if the stream is constructed from a pipe or console output\.
+
+[System\.ObjectDisposedException](https://learn.microsoft.com/en-us/dotnet/api/system.objectdisposedexception 'System\.ObjectDisposedException')  
+Methods were called after the stream was closed\.
+
+<a name='DiGi.GIS.WebAPI.Classes.CountingStream.SetLength(long)'></a>
+
+## CountingStream\.SetLength\(long\) Method
+
+When overridden in a derived class, sets the length of the current stream\.
+
+```csharp
+public override void SetLength(long value);
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Classes.CountingStream.SetLength(long).value'></a>
+
+`value` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The desired length of the current stream in bytes\.
+
+#### Exceptions
+
+[System\.IO\.IOException](https://learn.microsoft.com/en-us/dotnet/api/system.io.ioexception 'System\.IO\.IOException')  
+An I/O error occurs\.
+
+[System\.NotSupportedException](https://learn.microsoft.com/en-us/dotnet/api/system.notsupportedexception 'System\.NotSupportedException')  
+The stream does not support both writing and seeking, such as if the stream is constructed from a pipe or console output\.
+
+[System\.ObjectDisposedException](https://learn.microsoft.com/en-us/dotnet/api/system.objectdisposedexception 'System\.ObjectDisposedException')  
+Methods were called after the stream was closed\.
+
+<a name='DiGi.GIS.WebAPI.Classes.CountingStream.Write(byte[],int,int)'></a>
+
+## CountingStream\.Write\(byte\[\], int, int\) Method
+
+When overridden in a derived class, writes a sequence of bytes to the current stream and advances the current position within this stream by the number of bytes written\.
+
+```csharp
+public override void Write(byte[] buffer, int offset, int count);
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Classes.CountingStream.Write(byte[],int,int).buffer'></a>
+
+`buffer` [System\.Byte](https://learn.microsoft.com/en-us/dotnet/api/system.byte 'System\.Byte')[\[\]](https://learn.microsoft.com/en-us/dotnet/api/system.array 'System\.Array')
+
+An array of bytes\. This method copies [count](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.CountingStream.Write(byte[],int,int).count 'DiGi\.GIS\.WebAPI\.Classes\.CountingStream\.Write\(byte\[\], int, int\)\.count') bytes from [buffer](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.CountingStream.Write(byte[],int,int).buffer 'DiGi\.GIS\.WebAPI\.Classes\.CountingStream\.Write\(byte\[\], int, int\)\.buffer') to the current stream\.
+
+<a name='DiGi.GIS.WebAPI.Classes.CountingStream.Write(byte[],int,int).offset'></a>
+
+`offset` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The zero\-based byte offset in [buffer](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.CountingStream.Write(byte[],int,int).buffer 'DiGi\.GIS\.WebAPI\.Classes\.CountingStream\.Write\(byte\[\], int, int\)\.buffer') at which to begin copying bytes to the current stream\.
+
+<a name='DiGi.GIS.WebAPI.Classes.CountingStream.Write(byte[],int,int).count'></a>
+
+`count` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The number of bytes to be written to the current stream\.
+
+#### Exceptions
+
+[System\.ArgumentException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentexception 'System\.ArgumentException')  
+The sum of [offset](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.CountingStream.Write(byte[],int,int).offset 'DiGi\.GIS\.WebAPI\.Classes\.CountingStream\.Write\(byte\[\], int, int\)\.offset') and [count](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.CountingStream.Write(byte[],int,int).count 'DiGi\.GIS\.WebAPI\.Classes\.CountingStream\.Write\(byte\[\], int, int\)\.count') is greater than the buffer length\.
+
+[System\.ArgumentNullException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentnullexception 'System\.ArgumentNullException')  
+[buffer](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.CountingStream.Write(byte[],int,int).buffer 'DiGi\.GIS\.WebAPI\.Classes\.CountingStream\.Write\(byte\[\], int, int\)\.buffer') is [null](https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/null 'https://docs\.microsoft\.com/en\-us/dotnet/csharp/language\-reference/keywords/null')\.
+
+[System\.ArgumentOutOfRangeException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentoutofrangeexception 'System\.ArgumentOutOfRangeException')  
+[offset](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.CountingStream.Write(byte[],int,int).offset 'DiGi\.GIS\.WebAPI\.Classes\.CountingStream\.Write\(byte\[\], int, int\)\.offset') or [count](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.CountingStream.Write(byte[],int,int).count 'DiGi\.GIS\.WebAPI\.Classes\.CountingStream\.Write\(byte\[\], int, int\)\.count') is negative\.
+
+[System\.IO\.IOException](https://learn.microsoft.com/en-us/dotnet/api/system.io.ioexception 'System\.IO\.IOException')  
+An I/O error occured, such as the specified file cannot be found\.
+
+[System\.NotSupportedException](https://learn.microsoft.com/en-us/dotnet/api/system.notsupportedexception 'System\.NotSupportedException')  
+The stream does not support writing\.
+
+[System\.ObjectDisposedException](https://learn.microsoft.com/en-us/dotnet/api/system.objectdisposedexception 'System\.ObjectDisposedException')  
+[System\.IO\.Stream\.Write\(System\.Byte\[\],System\.Int32,System\.Int32\)](https://learn.microsoft.com/en-us/dotnet/api/system.io.stream.write#system-io-stream-write(system-byte[]-system-int32-system-int32) 'System\.IO\.Stream\.Write\(System\.Byte\[\],System\.Int32,System\.Int32\)') was called after the stream was closed\.
+
+<a name='DiGi.GIS.WebAPI.Classes.CountingStream.WriteAsync(byte[],int,int,System.Threading.CancellationToken)'></a>
+
+## CountingStream\.WriteAsync\(byte\[\], int, int, CancellationToken\) Method
+
+Asynchronously writes a sequence of bytes to the current stream, advances the current position within this stream by the number of bytes written, and monitors cancellation requests\.
+
+```csharp
+public override System.Threading.Tasks.Task WriteAsync(byte[] buffer, int offset, int count, System.Threading.CancellationToken cancellationToken);
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Classes.CountingStream.WriteAsync(byte[],int,int,System.Threading.CancellationToken).buffer'></a>
+
+`buffer` [System\.Byte](https://learn.microsoft.com/en-us/dotnet/api/system.byte 'System\.Byte')[\[\]](https://learn.microsoft.com/en-us/dotnet/api/system.array 'System\.Array')
+
+The buffer to write data from\.
+
+<a name='DiGi.GIS.WebAPI.Classes.CountingStream.WriteAsync(byte[],int,int,System.Threading.CancellationToken).offset'></a>
+
+`offset` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The zero\-based byte offset in [buffer](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.CountingStream.WriteAsync(byte[],int,int,System.Threading.CancellationToken).buffer 'DiGi\.GIS\.WebAPI\.Classes\.CountingStream\.WriteAsync\(byte\[\], int, int, System\.Threading\.CancellationToken\)\.buffer') from which to begin copying bytes to the stream\.
+
+<a name='DiGi.GIS.WebAPI.Classes.CountingStream.WriteAsync(byte[],int,int,System.Threading.CancellationToken).count'></a>
+
+`count` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The maximum number of bytes to write\.
+
+<a name='DiGi.GIS.WebAPI.Classes.CountingStream.WriteAsync(byte[],int,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token to monitor for cancellation requests\. The default value is [System\.Threading\.CancellationToken\.None](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken.none 'System\.Threading\.CancellationToken\.None')\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')  
+A task that represents the asynchronous write operation\.
+
+#### Exceptions
+
+[System\.ArgumentNullException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentnullexception 'System\.ArgumentNullException')  
+[buffer](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.CountingStream.WriteAsync(byte[],int,int,System.Threading.CancellationToken).buffer 'DiGi\.GIS\.WebAPI\.Classes\.CountingStream\.WriteAsync\(byte\[\], int, int, System\.Threading\.CancellationToken\)\.buffer') is [null](https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/null 'https://docs\.microsoft\.com/en\-us/dotnet/csharp/language\-reference/keywords/null')\.
+
+[System\.ArgumentOutOfRangeException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentoutofrangeexception 'System\.ArgumentOutOfRangeException')  
+[offset](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.CountingStream.WriteAsync(byte[],int,int,System.Threading.CancellationToken).offset 'DiGi\.GIS\.WebAPI\.Classes\.CountingStream\.WriteAsync\(byte\[\], int, int, System\.Threading\.CancellationToken\)\.offset') or [count](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.CountingStream.WriteAsync(byte[],int,int,System.Threading.CancellationToken).count 'DiGi\.GIS\.WebAPI\.Classes\.CountingStream\.WriteAsync\(byte\[\], int, int, System\.Threading\.CancellationToken\)\.count') is negative\.
+
+[System\.ArgumentException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentexception 'System\.ArgumentException')  
+The sum of [offset](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.CountingStream.WriteAsync(byte[],int,int,System.Threading.CancellationToken).offset 'DiGi\.GIS\.WebAPI\.Classes\.CountingStream\.WriteAsync\(byte\[\], int, int, System\.Threading\.CancellationToken\)\.offset') and [count](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.CountingStream.WriteAsync(byte[],int,int,System.Threading.CancellationToken).count 'DiGi\.GIS\.WebAPI\.Classes\.CountingStream\.WriteAsync\(byte\[\], int, int, System\.Threading\.CancellationToken\)\.count') is larger than the buffer length\.
+
+[System\.NotSupportedException](https://learn.microsoft.com/en-us/dotnet/api/system.notsupportedexception 'System\.NotSupportedException')  
+The stream does not support writing\.
+
+[System\.ObjectDisposedException](https://learn.microsoft.com/en-us/dotnet/api/system.objectdisposedexception 'System\.ObjectDisposedException')  
+The stream has been disposed\.
+
+[System\.InvalidOperationException](https://learn.microsoft.com/en-us/dotnet/api/system.invalidoperationexception 'System\.InvalidOperationException')  
+The stream is currently in use by a previous write operation\.
 
 <a name='DiGi.GIS.WebAPI.Classes.EPWFileController'></a>
 

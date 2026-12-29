@@ -315,6 +315,19 @@ public const string EPWFileId = "DiGi-EPWFile-Id";
 #### Field Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
+<a name='DiGi.GIS.WebAPI.Constants.Header.Key'></a>
+
+## Header\.Key Field
+
+The request header carrying an access key\.
+
+```csharp
+public const string Key = "key";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.GIS.WebAPI.Constants.Header.NextCursor'></a>
 
 ## Header\.NextCursor Field

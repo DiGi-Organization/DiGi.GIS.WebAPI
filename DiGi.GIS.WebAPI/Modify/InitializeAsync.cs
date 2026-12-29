@@ -1,6 +1,9 @@
 using DiGi.GIS.PostgreSQL.Classes;
 using DiGi.GIS.WebAPI.Classes;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -19,6 +22,13 @@ namespace DiGi.GIS.WebAPI
             {
                 return;
             }
+
+            // Use per account is counted before any limit exists, so that the limits are set from real figures
+            // (DiGi-Organization/DiGi.GIS.WebAPI#117). The filter counts only the controllers of this assembly.
+            CallerUsageCounter callerUsageCounter = new(TimeSpan.FromHours(1));
+            serviceCollection.AddSingleton(callerUsageCounter);
+            serviceCollection.AddSingleton<IHostedService>(callerUsageCounter);
+            serviceCollection.Configure<MvcOptions>(mvcOptions => mvcOptions.Filters.Add(new CallerUsageFilter(DiGi.WebAPI.Create.ClientAddressOptions())));
 
             GISWebAPIConfigurationFileWatcher GISWebAPIConfigurationFileWatcher = Create.GISWebAPIConfigurationFileWatcher();
             if (GISWebAPIConfigurationFileWatcher is not null)

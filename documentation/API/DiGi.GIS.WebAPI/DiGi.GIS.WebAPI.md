@@ -558,6 +558,23 @@ The [Microsoft\.Extensions\.DependencyInjection\.IServiceCollection](https://lea
 [System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')  
 A [System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task') representing the asynchronous operation\.
 
+<a name='DiGi.GIS.WebAPI.Modify.LogCallerUsages(thisSystem.Collections.Generic.IEnumerable_DiGi.GIS.WebAPI.Classes.CallerUsage_)'></a>
+
+## Modify\.LogCallerUsages\(this IEnumerable\<CallerUsage\>\) Method
+
+Writes one log line for each entry\. `Scripts/ReadCallerUsage.ps1` reads these lines, so their wording is a contract with it\.
+
+```csharp
+public static void LogCallerUsages(this System.Collections.Generic.IEnumerable<DiGi.GIS.WebAPI.Classes.CallerUsage>? callerUsages);
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Modify.LogCallerUsages(thisSystem.Collections.Generic.IEnumerable_DiGi.GIS.WebAPI.Classes.CallerUsage_).callerUsages'></a>
+
+`callerUsages` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[CallerUsage](DiGi.GIS.WebAPI.Classes.md#DiGi.GIS.WebAPI.Classes.CallerUsage 'DiGi\.GIS\.WebAPI\.Classes\.CallerUsage')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The totals to write\.
+
 <a name='DiGi.GIS.WebAPI.Modify.PostReferencesAsync_TSerializableObject_(thisSystem.Net.Http.HttpClient,string,System.Collections.Generic.IEnumerable_string_,int,DiGi.WebAPI.Classes.PostOptions,string,System.Threading.CancellationToken)'></a>
 
 ## Modify\.PostReferencesAsync\<TSerializableObject\>\(this HttpClient, string, IEnumerable\<string\>, int, PostOptions, string, CancellationToken\) Method
@@ -2870,6 +2887,39 @@ The [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dot
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.HashSet&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.hashset-1 'System\.Collections\.Generic\.HashSet\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.hashset-1 'System\.Collections\.Generic\.HashSet\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 A task that represents the asynchronous operation\. The task result contains the references \(empty when none is stored\), or null when an argument is out of range or the request failed \- never read null as nothing solved\.
+
+<a name='DiGi.GIS.WebAPI.Query.CallerAsync(thisMicrosoft.AspNetCore.Http.HttpContext,DiGi.WebAPI.Classes.ClientAddressOptions,System.Threading.CancellationToken)'></a>
+
+## Query\.CallerAsync\(this HttpContext, ClientAddressOptions, CancellationToken\) Method
+
+Names who makes a request, for counting only: it opens nothing\.
+
+```csharp
+public static System.Threading.Tasks.Task<string> CallerAsync(this Microsoft.AspNetCore.Http.HttpContext? httpContext, DiGi.WebAPI.Classes.ClientAddressOptions? clientAddressOptions, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.GIS.WebAPI.Query.CallerAsync(thisMicrosoft.AspNetCore.Http.HttpContext,DiGi.WebAPI.Classes.ClientAddressOptions,System.Threading.CancellationToken).httpContext'></a>
+
+`httpContext` [Microsoft\.AspNetCore\.Http\.HttpContext](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.httpcontext 'Microsoft\.AspNetCore\.Http\.HttpContext')
+
+The request\.
+
+<a name='DiGi.GIS.WebAPI.Query.CallerAsync(thisMicrosoft.AspNetCore.Http.HttpContext,DiGi.WebAPI.Classes.ClientAddressOptions,System.Threading.CancellationToken).clientAddressOptions'></a>
+
+`clientAddressOptions` [DiGi\.WebAPI\.Classes\.ClientAddressOptions](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.classes.clientaddressoptions 'DiGi\.WebAPI\.Classes\.ClientAddressOptions')
+
+Whose word about the address of a caller is taken\.
+
+<a name='DiGi.GIS.WebAPI.Query.CallerAsync(thisMicrosoft.AspNetCore.Http.HttpContext,DiGi.WebAPI.Classes.ClientAddressOptions,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+A token to cancel the look\-up\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The e\-mail of the signed\-in account or of the owner of the personal access token; `key` and the address of the caller for a request that carries an access key, which is not verified here; otherwise `anonymous` and the address\.
 
 <a name='DiGi.GIS.WebAPI.Query.ColumnValues()'></a>
 
