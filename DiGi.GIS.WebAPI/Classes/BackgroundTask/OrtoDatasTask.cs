@@ -115,7 +115,7 @@ namespace DiGi.GIS.WebAPI.Classes
                                 continue;
                             }
 
-                            GIS.Classes.OrtoDatas? ortoDatas = await GIS.Create.OrtoDatas(httpClient_Geoportal, building2D, ortoDatasBuilding2DOptions.Years, ortoDatasBuilding2DOptions.Offset, ortoDatasBuilding2DOptions.Width, ortoDatasBuilding2DOptions.Reduce, squared: true);
+                            GIS.Classes.OrtoDatas? ortoDatas = await GIS.Create.OrtoDatas(httpClient_Geoportal, building2D, ortoDatasBuilding2DOptions.Years, ortoDatasBuilding2DOptions.Offset, ortoDatasBuilding2DOptions.Width, ortoDatasBuilding2DOptions.Reduce, squared: true, cancellationToken: cancellationToken);
                             // Null when any year could not be fetched: an incomplete series is not stored, so its
                             // claim stays open and the reference is fetched again.
                             if (ortoDatas is null)

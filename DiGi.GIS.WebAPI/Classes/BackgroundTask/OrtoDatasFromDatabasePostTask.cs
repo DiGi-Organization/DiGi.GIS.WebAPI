@@ -276,7 +276,7 @@ namespace DiGi.GIS.WebAPI.Classes
                             {
                                 cancellationToken.ThrowIfCancellationRequested();
 
-                                GIS.Classes.OrtoDatas? ortoDatas = await GIS.Create.OrtoDatas(httpClient_Geoportal, building2D, ortoDatasBuilding2DOptions.Years, ortoDatasBuilding2DOptions.Offset, ortoDatasBuilding2DOptions.Width, ortoDatasBuilding2DOptions.Reduce, squared: true);
+                                GIS.Classes.OrtoDatas? ortoDatas = await GIS.Create.OrtoDatas(httpClient_Geoportal, building2D, ortoDatasBuilding2DOptions.Years, ortoDatasBuilding2DOptions.Offset, ortoDatasBuilding2DOptions.Width, ortoDatasBuilding2DOptions.Reduce, squared: true, cancellationToken: cancellationToken);
                                 // Null when any year could not be fetched, empty when the service answered no imagery. Neither
                                 // is stored, so the claim stays open and the reference is fetched again.
                                 if (ortoDatas is null || !ortoDatas.Any())
