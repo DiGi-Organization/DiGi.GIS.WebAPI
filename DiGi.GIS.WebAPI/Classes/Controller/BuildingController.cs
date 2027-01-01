@@ -588,6 +588,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="countyId">An optional integer representing the county ID to filter the results.</param>
         /// <param name="cancellationToken">The <see cref="System.Threading.CancellationToken" /> to observe for cancellation requests.</param>
         /// <returns>A task that represents the asynchronous operation.</returns>
+        [BulkRead]
         [HttpPost("itemsbyreferences", Name = $"{nameof(BuildingController)}_{nameof(GetItemsByReferencesAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [ProducesResponseType(typeof(List<CityGML.Classes.Building>), StatusCodes.Status200OK)]

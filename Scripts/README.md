@@ -39,7 +39,7 @@ PowerShell -NoProfile -ExecutionPolicy Bypass -File ".\SummarizeAddressPointImpo
 Requests and megabytes (before compression) per account, `anonymous <address>` or `key <address>`, from the `CallerUsage` lines
 the service writes once an hour. The counting refuses nothing. A service that is killed rather than stopped loses the last
 period, and the host keeps a limited number of log files, so read them before they roll off. The output is personal data
-(e-mails and addresses): keep it out of the repository and of issues.
+(e-mails and addresses): keep it out of the repository and of issues. `-BulkOnly` totals only the routes of
+[Bulk Read Routes.md](<../documentation/Bulk Read Routes.md>).
 ```powershell
-PowerShell -NoProfile -ExecutionPolicy Bypass -File ".\ReadCallerUsage.ps1" -Root "<software directory>"
-```
+PowerShell -NoProfile -ExecutionPolicy Bypass -File ".\ReadCallerUsage.ps1" .\ReadCallerUsage.ps1" -Root "<software directory>"

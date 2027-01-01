@@ -947,6 +947,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout; a negative value is refused with HTTP 400. Defaults to 30 seconds.</param>
         /// <param name="cancellationToken">The <see cref="CancellationToken"/> to observe for cancellation requests.</param>
         /// <returns>An <see cref="IActionResult"/> containing a list of reference strings if found, or 404 if none are found.</returns>
+        [BulkRead]
         [HttpGet("referencesbycountyid", Name = $"{nameof(YearBuiltDataController)}_{nameof(GetReferencesByCountyIdAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [ProducesResponseType(typeof(List<string>), StatusCodes.Status200OK)]
@@ -1101,6 +1102,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout; a negative value is refused with HTTP 400. Defaults to 30 seconds.</param>
         /// <param name="cancellationToken">The <see cref="CancellationToken"/> to observe for cancellation requests.</param>
         /// <returns>A task representing the asynchronous operation, returning a list of year built data items or no content if none were found.</returns>
+        [BulkRead]
         [HttpPost("itemsbyreferences", Name = $"{nameof(YearBuiltDataController)}_{nameof(GetItemsByReferencesAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [ProducesResponseType(typeof(List<GIS.Classes.YearBuiltData>), StatusCodes.Status200OK)]

@@ -1387,6 +1387,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout; a negative value is refused with HTTP 400.</param>
         /// <param name="cancellationToken">The <see cref="CancellationToken"/> to observe while waiting for the task to complete.</param>
         /// <returns>A task representing the asynchronous operation, returning the populated table. In physical order the next cursor, if any, is in the <c>DiGi-Next-Cursor</c> header.</returns>
+        [BulkRead]
         [HttpPost("tablebybuildingdatabypagingparameter", Name = $"{nameof(BuildingDataController)}_{nameof(GetTableByBuildingDataByPagingParameterAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [ProducesResponseType(typeof(DiGi.Core.IO.Table.Classes.Table), StatusCodes.Status200OK)]
@@ -1491,6 +1492,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout; a negative value is refused with HTTP 400.</param>
         /// <param name="cancellationToken">The <see cref="CancellationToken"/> to observe while waiting for the task to complete.</param>
         /// <returns>An <see cref="IActionResult" /> representing the result of the operation, typically containing a <see cref="DiGi.Core.IO.Table.Classes.Table" /> if found.</returns>
+        [BulkRead]
         [HttpPost("tablebybuildingdatabyreferencesparameter", Name = $"{nameof(BuildingDataController)}_{nameof(GetTableByBuildingDataByReferencesParameterAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [ProducesResponseType(typeof(DiGi.Core.IO.Table.Classes.Table), StatusCodes.Status200OK)]
@@ -1569,6 +1571,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout; a negative value is refused with HTTP 400.</param>
         /// <param name="cancellationToken">The <see cref="CancellationToken"/> to observe while waiting for the task to complete.</param>
         /// <returns>A task that represents the asynchronous operation.</returns>
+        [BulkRead]
         [HttpPost("tablebybuildingdatabysubdivisionidsparameter", Name = $"{nameof(BuildingDataController)}_{nameof(GetTableByBuildingDataBySubdivisionIdsParameterAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [ProducesResponseType(typeof(DiGi.Core.IO.Table.Classes.Table), StatusCodes.Status200OK)]
@@ -1637,6 +1640,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout; a negative value is refused with HTTP 400.</param>
         /// <param name="cancellationToken">The <see cref="CancellationToken"/> to observe while waiting for the task to complete.</param>
         /// <returns>A task representing the asynchronous operation, returning the populated filtered table.</returns>
+        [BulkRead]
         [HttpPost("tablebyfiltergroup", Name = $"{nameof(BuildingDataController)}_{nameof(GetTableByFilterGroupAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -1791,6 +1795,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="commandTimeout">The timeout in seconds for each command. A value of 0 disables the timeout; a negative value is refused with HTTP 400.</param>
         /// <param name="cancellationToken">The <see cref="CancellationToken"/> to observe while waiting for the task to complete.</param>
         /// <returns>A task that represents the asynchronous operation. 200 with the <see cref="BuildingDataByStreetResult"/> (zero counts when the street holds no address point), 400 for a missing street, a <c>SIMC</c> without <c>CountyId</c>, a non-positive county id, a limit outside 0-1000, a negative timeout, an invalid filter or column, a street over <see cref="Constants.BuildingData.MaximumStreetAddressPointCount"/> points or a row request spanning several county parts, 404 when no address point matches <c>Text</c> or a building data read could not run, 503 for a transient database failure, or 500.</returns>
+        [BulkRead]
         [HttpPost("bystreet", Name = $"{nameof(BuildingDataController)}_{nameof(GetByStreetAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [ProducesResponseType(typeof(BuildingDataByStreetResult), StatusCodes.Status200OK)]

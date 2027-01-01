@@ -1449,6 +1449,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="fallbackByReference">A boolean value indicating whether to perform a fallback search across all partitions if not matched by county.</param>
         /// <param name="cancellationToken">The cancellation token to observe.</param>
         /// <returns>A task that represents the asynchronous operation.</returns>
+        [BulkRead]
         [HttpPost("ortodatasreferencesbyreferences", Name = $"{nameof(OrtoDatasController)}_{nameof(GetOrtoDatasReferencesByReferencesAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [ProducesResponseType(typeof(List<PostgreSQL.Classes.OrtoDatasReference>), StatusCodes.Status200OK)]
@@ -1491,6 +1492,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="fallbackByReference">A boolean value indicating whether to perform a fallback search across all partitions if not matched by county.</param>
         /// <param name="cancellationToken">The cancellation token to observe.</param>
         /// <returns>A task that represents the asynchronous operation.</returns>
+        [BulkRead]
         [HttpPost("ortodatasreferencesbybuilding2dreferences", Name = $"{nameof(OrtoDatasController)}_{nameof(GetOrtoDatasReferencesByBuilding2DReferencesAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [ProducesResponseType(typeof(List<PostgreSQL.Classes.OrtoDatasReference>), StatusCodes.Status200OK)]
@@ -1532,6 +1534,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="subdivisionIds">An optional array of subdivision identifiers to filter by.</param>
         /// <param name="cancellationToken">The cancellation token to observe.</param>
         /// <returns>A task that represents the asynchronous operation.</returns>
+        [BulkRead]
         [HttpGet("ortodatasreferencesbycountyid", Name = $"{nameof(OrtoDatasController)}_{nameof(GetOrtoDatasReferencesByCountyIdAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [ProducesResponseType(typeof(List<PostgreSQL.Classes.OrtoDatasReference>), StatusCodes.Status200OK)]

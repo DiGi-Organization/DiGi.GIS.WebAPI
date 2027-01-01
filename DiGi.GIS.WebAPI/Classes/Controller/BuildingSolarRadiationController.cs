@@ -224,6 +224,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout; a negative value is refused with HTTP 400. Defaults to 600 seconds.</param>
         /// <param name="cancellationToken">The <see cref="CancellationToken"/> to observe for cancellation requests.</param>
         /// <returns>A task that represents the asynchronous operation. 200 with a JSON array of references in ordinal order (empty when none is stored); 400 for a county id below 1, a missing, negative or non-finite radius, a missing or non-positive solver version, or a negative timeout; 503 for a transient database failure; or 500.</returns>
+        [BulkRead]
         [HttpGet("referencesbycountyid", Name = $"{nameof(BuildingSolarRadiationController)}_{nameof(GetReferencesByCountyIdAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [ProducesResponseType(typeof(List<string>), StatusCodes.Status200OK)]

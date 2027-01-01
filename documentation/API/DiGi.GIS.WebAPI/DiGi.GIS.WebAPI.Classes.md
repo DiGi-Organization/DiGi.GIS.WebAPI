@@ -7162,6 +7162,18 @@ protected System.Threading.Tasks.Task<bool> ExecuteAsync(System.Collections.Gene
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')
 
+<a name='DiGi.GIS.WebAPI.Classes.BulkReadAttribute'></a>
+
+## BulkReadAttribute Class
+
+Marks an action that reads data in bulk: one request can return the records of many objects or of a whole area \(DiGi\-Organization/DiGi\.GIS\.WebAPI\#117\)\. The marked routes are listed in `documentation/Bulk Read Routes.md`\. The mark changes no response and refuses nothing\.
+
+```csharp
+public sealed class BulkReadAttribute : System.Attribute
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [System\.Attribute](https://learn.microsoft.com/en-us/dotnet/api/system.attribute 'System\.Attribute') → BulkReadAttribute
+
 <a name='DiGi.GIS.WebAPI.Classes.CallerUsage'></a>
 
 ## CallerUsage Class

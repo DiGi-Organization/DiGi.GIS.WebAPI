@@ -606,6 +606,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout; a negative value is refused with HTTP 400. Defaults to 600 seconds.</param>
         /// <param name="cancellationToken">The cancellation token used to observe while waiting for the task to complete.</param>
         /// <returns>An <see cref="IActionResult"/> containing the list of <see cref="Building2DOccupancySubdivisionResult"/> - <c>200 []</c> when the county part holds none - or 500 when the query could not run.</returns>
+        [BulkRead]
         [HttpGet("building2d/subdivisionsnapshotbycountyid", Name = $"{nameof(OccupancyDataController)}_{nameof(GetBuilding2DSubdivisionSnapshotByCountyIdAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [ProducesResponseType(typeof(List<Building2DOccupancySubdivisionResult>), StatusCodes.Status200OK)]
@@ -669,6 +670,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="commandTimeout">The timeout in seconds for the execution of each command. A value of 0 disables the timeout; a negative value is refused with HTTP 400. Defaults to 600 seconds.</param>
         /// <param name="cancellationToken">The cancellation token used to observe while waiting for the task to complete.</param>
         /// <returns>An <see cref="IActionResult"/> containing the list of <see cref="Building2DOccupancySnapshotResult"/> - <c>200 []</c> when no row is stored - or 500 when the query could not run, so "empty" and "failed" are never the same answer.</returns>
+        [BulkRead]
         [HttpGet("building2d/snapshotbycountyid", Name = $"{nameof(OccupancyDataController)}_{nameof(GetBuilding2DSnapshotByCountyIdAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [ProducesResponseType(typeof(List<Building2DOccupancySnapshotResult>), StatusCodes.Status200OK)]

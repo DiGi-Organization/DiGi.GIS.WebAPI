@@ -205,6 +205,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="year">The imagery epoch to serve.</param>
         /// <param name="cancellationToken">The <see cref="CancellationToken"/> to observe for cancellation requests.</param>
         /// <returns>A task that represents the asynchronous operation. 200 with the image bytes, 401 without a valid user token, 400 for an invalid bounding box, 404 when the epoch has no imagery (cached negative row), 503 when the WMS fetch failed on the transport, the WMS kept answering a blank tile, or the database is transiently unavailable, or 500 when the read or store failed.</returns>
+        [BulkRead]
         [HttpGet("imagebyboundingbox", Name = $"{nameof(OrtoAreaController)}_{nameof(ImageByBoundingBoxAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         // No action-level [Produces]: it restricts every ObjectResult of the action to image/jpeg, so the string-bodied
@@ -759,6 +760,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="y_2">The northing of the second corner of the bounding box, in EPSG:2180 metres.</param>
         /// <param name="cancellationToken">The <see cref="CancellationToken"/> to observe for cancellation requests.</param>
         /// <returns>A task that represents the asynchronous operation. 200 with the label rows (an empty list when none were filed), 401 without a valid user token, 400 for an invalid bounding box or an uninitialized area, 503 on a transient database failure, or 500 when the read failed.</returns>
+        [BulkRead]
         [HttpGet("labelsbyboundingbox", Name = $"{nameof(OrtoAreaController)}_{nameof(LabelsByBoundingBoxAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [ProducesResponseType(typeof(List<OrtoAreaLabel>), StatusCodes.Status200OK)]
@@ -898,6 +900,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="y_2">The northing of the second corner of the bounding box, in EPSG:2180 metres.</param>
         /// <param name="cancellationToken">The <see cref="CancellationToken"/> to observe for cancellation requests.</param>
         /// <returns>A task that represents the asynchronous operation. 200 with the CSV file (<c>text/csv</c>, UTF-8), 401 without a valid user token, 400 for an incomplete or invalid bounding box or an uninitialized area, 503 on a transient database failure, or 500 when the read failed.</returns>
+        [BulkRead]
         [HttpGet("labelsexport", Name = $"{nameof(OrtoAreaController)}_{nameof(LabelsExportAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [ProducesResponseType(typeof(string), StatusCodes.Status200OK, "text/csv")]

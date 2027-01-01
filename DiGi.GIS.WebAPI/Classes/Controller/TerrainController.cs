@@ -70,6 +70,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="tolerance">An optional tolerance for the spatial query, in metres. If not provided or NaN, a default macro distance is used.</param>
         /// <param name="cancellationToken">A cancellation token that can be used by the caller to cancel the asynchronous operation.</param>
         /// <returns>An <see cref="IActionResult"/> carrying the <see cref="Mesh3D"/> as JSON, or an error status.</returns>
+        [BulkRead]
         [HttpGet("mesh3dbycircle", Name = $"{nameof(TerrainController)}_{nameof(GetMesh3DByCircleAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [ProducesResponseType(typeof(Mesh3D), StatusCodes.Status200OK)]
@@ -168,6 +169,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="tolerance">An optional tolerance for the spatial query, in metres. If not provided or NaN, a default macro distance is used.</param>
         /// <param name="cancellationToken">A cancellation token that can be used by the caller to cancel the asynchronous operation.</param>
         /// <returns>An <see cref="IActionResult"/> carrying the <see cref="Mesh3D"/> as JSON, or an error status.</returns>
+        [BulkRead]
         [HttpGet("mesh3dbyboundingbox", Name = $"{nameof(TerrainController)}_{nameof(GetMesh3DByBoundingBoxAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [ProducesResponseType(typeof(Mesh3D), StatusCodes.Status200OK)]

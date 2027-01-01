@@ -173,6 +173,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="tolerance">An optional tolerance value for the spatial query. If not provided, the default distance tolerance is used.</param>
         /// <param name="cancellationToken">A cancellation token that can be used by the caller to cancel the asynchronous operation.</param>
         /// <returns>A task that represents the asynchronous operation.</returns>
+        [BulkRead]
         [HttpGet("itemsbycircle", Name = $"{nameof(BuildingModelController)}_{nameof(GetItemsByCircleAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [ProducesResponseType(typeof(List<BuildingModel>), StatusCodes.Status200OK)]
@@ -325,6 +326,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="limit">The optional maximum number of building models to retrieve. This value can be null.</param>
         /// <param name="cancellationToken">A cancellation token that can be used by the caller to cancel the asynchronous operation.</param>
         /// <returns>A task that represents the asynchronous operation.</returns>
+        [BulkRead]
         [HttpGet("itemsbyreferences", Name = $"{nameof(BuildingModelController)}_{nameof(GetItemsByReferencesAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [ProducesResponseType(typeof(List<BuildingModel>), StatusCodes.Status200OK)]
@@ -407,6 +409,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout; a negative value is refused with HTTP 400. Defaults to 600 seconds.</param>
         /// <param name="cancellationToken">A cancellation token that can be used by the caller to cancel the asynchronous operation.</param>
         /// <returns>A task that represents the asynchronous operation. 200 with the JSON list of <see cref="BuildingModel"/> (empty past the last row); 400 for a county id below 1, a negative <paramref name="idAfter"/>, a <paramref name="limit"/> out of range or a negative timeout; 404 when the building model table does not exist; 503 for a transient database failure; or 500.</returns>
+        [BulkRead]
         [HttpGet("itemsbycountyid", Name = $"{nameof(BuildingModelController)}_{nameof(GetItemsByCountyIdAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [ProducesResponseType(typeof(List<BuildingModel>), StatusCodes.Status200OK)]

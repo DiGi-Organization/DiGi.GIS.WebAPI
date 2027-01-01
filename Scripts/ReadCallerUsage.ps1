@@ -19,6 +19,10 @@
 .PARAMETER ByRoute
     One row per caller and route instead of one row per caller.
 
+.PARAMETER BulkOnly
+    Only the bulk read routes, as listed in documentation/Bulk Read Routes.md. The list is read from beside this script,
+    so run it from a copy of the repository or keep the two folders together.
+
 .EXAMPLE
     .\ReadCallerUsage.ps1 -Root "<software directory>"
 
@@ -28,12 +32,21 @@
 param(
     [Parameter(Mandatory = $true)][string]$Root,
     [Nullable[DateTimeOffset]]$From = $null,
-    [switch]$ByRoute
+    [switch]$ByRoute,
+    [switch]$BulkOnly
 )
 
 $ErrorActionPreference = 'Stop'
 
 if (-not (Test-Path -LiteralPath $Root)) { throw "Root not found: $Root" }
+
+$bulkRoutes = $null
+if ($BulkOnly) {
+    $listPath = Join-Path (Split-Path -Parent $PSScriptRoot) 'documentation\Bulk Read Routes.md'
+    if (-not (Test-Path -LiteralPath $listPath)) { throw "The list of bulk routes was not found: $listPath" }
+    $bulkRoutes = @(Get-Content -LiteralPath $listPath | ForEach-Object { if ($_ -match '^\| (GET|POST) \| `(?<route>[^`]+)` \|$') { $Matches['route'] } })
+    if ($bulkRoutes.Count -eq 0) { throw "No routes read from $listPath" }
+}
 
 $logFiles = @(Get-ChildItem -LiteralPath $Root -Recurse -File -Filter 'log*.txt' -ErrorAction SilentlyContinue | Where-Object { $_.Directory.Name -eq 'logs' })
 if ($logFiles.Count -eq 0) { throw "No log*.txt files found in 'logs' folders under $Root" }
@@ -48,6 +61,8 @@ foreach ($file in $logFiles) {
         while ($null -ne ($line = $reader.ReadLine())) {
             if ($line -notmatch $pattern) { continue }
             if ($null -ne $From -and [DateTimeOffset]::Parse($Matches['since'], [Globalization.CultureInfo]::InvariantCulture) -lt $From) { continue }
+            # $Matches is replaced by the next -match, and -notcontains makes none.
+            if ($null -ne $bulkRoutes -and $bulkRoutes -notcontains $Matches['route']) { continue }
             $route = if ($ByRoute) { $Matches['route'] } else { '' }
             $key = "$($Matches['caller'])|$route"
             if (-not $totals.ContainsKey($key)) {

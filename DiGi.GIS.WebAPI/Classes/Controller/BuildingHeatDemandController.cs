@@ -163,6 +163,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="commandTimeout">The timeout in seconds for the execution of each command. A value of 0 disables the timeout; a negative value is refused with HTTP 400. Defaults to 30 seconds.</param>
         /// <param name="cancellationToken">The <see cref="CancellationToken"/> to observe for cancellation requests.</param>
         /// <returns>A task that represents the asynchronous operation. 200 with a JSON list of the stored results (empty when none is stored or the table is missing), 400 for a missing county part, no or too many references or a negative timeout, 503 for a transient database failure, or 500.</returns>
+        [BulkRead]
         [HttpGet("byreferences", Name = $"{nameof(BuildingHeatDemandController)}_{nameof(GetByReferencesAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [ProducesResponseType(StatusCodes.Status200OK)]

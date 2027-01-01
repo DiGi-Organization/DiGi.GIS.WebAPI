@@ -787,6 +787,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="administrativeArealType">The administrative area type used to filter the results. Bound as nullable so an omitted parameter can be rejected: a non-nullable binding would silently take <see cref="AdministrativeArealType.Country"/>, because that is <c>default</c> of the enum while <see cref="AdministrativeArealType.Undefined"/> is -1.</param>
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>A task that represents the asynchronous operation.</returns>
+        [BulkRead]
         [HttpGet("itemsbyadministrativearealtype", Name = $"{nameof(AdministrativeAreal2DController)}_{nameof(GetItemsByAdministrativeArealTypeAsync)}")]
         [ProducesResponseType(typeof(List<GIS.Classes.AdministrativeAreal2D>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -854,6 +855,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="administrativeArealType">An optional filter to restrict results to a specific type of administrative area.</param>
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>A task that represents the asynchronous operation.</returns>
+        [BulkRead]
         [HttpGet("itemsbyboundingbox", Name = $"{nameof(AdministrativeAreal2DController)}_{nameof(GetItemsByBoundingBoxAsync)}")]
         [ProducesResponseType(typeof(List<GIS.Classes.AdministrativeAreal2D>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -928,6 +930,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="administrativeArealType">The type of administrative area to retrieve.</param>
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>An <see cref="IActionResult" /> containing a list of administrative area items if found, or an error response.</returns>
+        [BulkRead]
         [HttpGet("itemsbycircle", Name = $"{nameof(AdministrativeAreal2DController)}_{nameof(GetItemsByCircleAsync)}")]
         [ProducesResponseType(typeof(List<GIS.Classes.AdministrativeAreal2D>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -1024,6 +1027,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="administrativeArealType">The optional type of administrative area to filter by.</param>
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>An <see cref="IActionResult" /> containing a list of matching administrative area items, or an error response if the code is invalid or no items are found.</returns>
+        [BulkRead]
         [HttpGet("itemsbycode", Name = $"{nameof(AdministrativeAreal2DController)}_{nameof(GetItemsByCodeAsync)}")]
         [ProducesResponseType(typeof(List<GIS.Classes.AdministrativeAreal2D>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -1080,6 +1084,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="codes">The list of codes used to filter the administrative area items.</param>
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>A task that represents the asynchronous operation.</returns>
+        [BulkRead]
         [HttpPost("itemsbycodes", Name = $"{nameof(AdministrativeAreal2DController)}_{nameof(GetItemsByCodesAsync)}")]
         [ProducesResponseType(typeof(List<GIS.Classes.AdministrativeAreal2D>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -1135,6 +1140,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="ids">The list of identifiers used to retrieve the administrative area items.</param>
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>A task that represents the asynchronous operation.</returns>
+        [BulkRead]
         [HttpPost("itemsbyids", Name = $"{nameof(AdministrativeAreal2DController)}_{nameof(GetItemsByIdsAsync)}")]
         [ProducesResponseType(typeof(List<GIS.Classes.AdministrativeAreal2D>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]

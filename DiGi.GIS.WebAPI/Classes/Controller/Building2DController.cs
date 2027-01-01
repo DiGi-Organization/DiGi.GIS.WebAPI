@@ -322,6 +322,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="administrativeAreal2DId">The unique identifier of the administrative area 2D used to filter the building references.</param>
         /// <param name="cancellationToken">The cancellation token to observe.</param>
         /// <returns>A task that represents the asynchronous operation.</returns>
+        [BulkRead]
         [HttpGet("building2Dreferencesbyadministrativeareal2Did", Name = $"{nameof(Building2DController)}_{nameof(GetBuilding2DReferencesByAdministrativeAreal2DIdAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [ProducesResponseType(typeof(List<PostgreSQL.Classes.Building2DReference>), StatusCodes.Status200OK)]
@@ -361,6 +362,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout; a negative value is refused with HTTP 400.</param>
         /// <param name="cancellationToken">The cancellation token to observe.</param>
         /// <returns>A task that represents the asynchronous operation.</returns>
+        [BulkRead]
         [HttpGet("point2dsbyadministrativeareal2Did", Name = $"{nameof(Building2DController)}_{nameof(GetPoint2DsByAdministrativeAreal2DIdAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [ProducesResponseType(typeof(List<PostgreSQL.Classes.Building2DCentroid>), StatusCodes.Status200OK)]
@@ -405,6 +407,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout; a negative value is refused with HTTP 400.</param>
         /// <param name="cancellationToken">The cancellation token to observe.</param>
         /// <returns>A task that represents the asynchronous operation.</returns>
+        [BulkRead]
         [HttpGet("centroidsbyadministrativeareal2Did", Name = $"{nameof(Building2DController)}_{nameof(GetCentroidsByAdministrativeAreal2DIdAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [ProducesResponseType(StatusCodes.Status200OK)]
@@ -450,6 +453,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout; a negative value is refused with HTTP 400. Defaults to 600 seconds.</param>
         /// <param name="cancellationToken">The cancellation token to observe.</param>
         /// <returns>A task that represents the asynchronous operation. 200 with the columnar centroids; 400 for a county id below 1 or a negative timeout; 404 when the <c>building_2d</c> table does not exist; 503 for a transient database failure; or 500.</returns>
+        [BulkRead]
         [HttpGet("centroidsbycountyid", Name = $"{nameof(Building2DController)}_{nameof(GetCentroidsByCountyIdAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [ProducesResponseType(StatusCodes.Status200OK)]
@@ -509,6 +513,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="building2DReferencesByPagingParameter">The parameter containing paging options, including county identifier, cursor, and page size.</param>
         /// <param name="cancellationToken">The cancellation token to observe.</param>
         /// <returns>A task representing the asynchronous operation, returning a list of building 2D references.</returns>
+        [BulkRead]
         [HttpPost("building2Dreferencesbypagingparameter", Name = $"{nameof(Building2DController)}_{nameof(GetBuilding2DReferencesByPagingParameterAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [ProducesResponseType(typeof(List<PostgreSQL.Classes.Building2DReference>), StatusCodes.Status200OK)]
@@ -701,6 +706,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="tolerance">An optional tolerance value for the spatial query. If not provided or NaN, a default macro distance is used.</param>
         /// <param name="cancellationToken">The cancellation token to observe.</param>
         /// <returns>A task that represents the asynchronous operation.</returns>
+        [BulkRead]
         [HttpGet("itemsbyboundingbox", Name = $"{nameof(Building2DController)}_{nameof(GetItemsByBoundingBoxAsync)}")]
         [ProducesResponseType(typeof(List<Building2D>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -762,6 +768,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="jsonArray">The JSON array containing the building 2D references to retrieve.</param>
         /// <param name="cancellationToken">The cancellation token to observe.</param>
         /// <returns>A task that represents the asynchronous operation.</returns>
+        [BulkRead]
         [HttpPost("itemsbybuilding2Dreferences", Name = $"{nameof(Building2DController)}_{nameof(GetItemsByBuilding2DReferencesAsync)}")]
         [ProducesResponseType(typeof(List<Building2D>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -832,6 +839,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="tolerance">The tolerance value to be applied to the search area.</param>
         /// <param name="cancellationToken">The cancellation token to observe.</param>
         /// <returns>A task that represents the asynchronous operation.</returns>
+        [BulkRead]
         [HttpGet("itemsbycircle", Name = $"{nameof(Building2DController)}_{nameof(GetItemsByCircleAsync)}")]
         [ProducesResponseType(typeof(List<Building2D>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -920,6 +928,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="countyId">The unique identifier of the county.</param>
         /// <param name="cancellationToken">The cancellation token to observe.</param>
         /// <returns>A task that represents the asynchronous operation. The task result contains the building 2D items as a JSON response, or a 404 status if no items are found.</returns>
+        [BulkRead]
         [HttpGet("itemsbycountyid", Name = $"{nameof(Building2DController)}_{nameof(GetItemsByCountyIdAsync)}")]
         [ProducesResponseType(typeof(List<Building2D>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -967,6 +976,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="countyId">An optional integer representing the county ID to filter the results.</param>
         /// <param name="cancellationToken">The cancellation token to observe.</param>
         /// <returns>A task representing the asynchronous operation, returning a list of building 2D items.</returns>
+        [BulkRead]
         [HttpPost("itemsbyreferences", Name = $"{nameof(Building2DController)}_{nameof(GetItemsByReferencesAsync)}")]
         [ProducesResponseType(typeof(List<Building2D>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -1040,6 +1050,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="countyId">The optional identifier for the county associated with the coordinates.</param>
         /// <param name="cancellationToken">The cancellation token to observe.</param>
         /// <returns>A task that represents the asynchronous operation.</returns>
+        [BulkRead]
         [HttpPost("point2dsbyreferences", Name = $"{nameof(Building2DController)}_{nameof(GetPoint2DsByReferencesAsync)}")]
         [ProducesResponseType(typeof(List<Point2D>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -1123,6 +1134,7 @@ namespace DiGi.GIS.WebAPI.Classes
         /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout; a negative value is refused with HTTP 400. Defaults to 600 seconds.</param>
         /// <param name="cancellationToken">The cancellation token to observe.</param>
         /// <returns>A task that represents the asynchronous operation.</returns>
+        [BulkRead]
         [HttpGet("referencesbycountyid", Name = $"{nameof(Building2DController)}_{nameof(GetReferencesByCountyIdAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [ProducesResponseType(typeof(List<string>), StatusCodes.Status200OK)]
